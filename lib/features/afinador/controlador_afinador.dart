@@ -81,7 +81,8 @@ class LeituraTela {
 /// Liga e desliga o "manter a tela ligada".
 typedef DefinirTelaLigada = Future<void> Function(bool ligada);
 
-Future<void> _telaLigadaPeloPlugin(bool ligada) async {
+/// O "manter a tela ligada" do aparelho, pelo `wakelock_plus`.
+Future<void> telaLigadaPeloPlugin(bool ligada) async {
   try {
     await WakelockPlus.toggle(enable: ligada);
   } catch (erro) {
@@ -110,7 +111,7 @@ class ControladorAfinador extends ChangeNotifier {
     Future<void> Function()? vibrar,
     Tocador? tocador,
   }) : _preferencias = preferencias,
-       _definirTelaLigada = definirTelaLigada ?? _telaLigadaPeloPlugin,
+       _definirTelaLigada = definirTelaLigada ?? telaLigadaPeloPlugin,
        _vibrar = vibrar ?? _vibrarCurto,
        _tocador = tocador ?? TocadorAparelho() {
     _instrumento = instrumentoPorId(preferencias.instrumento ?? '');

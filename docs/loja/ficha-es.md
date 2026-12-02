@@ -6,11 +6,11 @@ OpenTuner: Afinador
 
 ## Descripción breve (80)
 
-Afinador simple para ukelele, guitarra y bajo. Gratis, sin anuncios y sin red.
+Afinador y metrónomo para ukelele, guitarra y bajo. Gratis, sin anuncios ni red.
 
 ## Descripción completa (4000)
 
-OpenTuner es un afinador de cuerdas que solo afina. Toca una cuerda y te dice si está floja, demasiado tensa o afinada.
+OpenTuner es un afinador de cuerdas con metrónomo, y nada más. Toca una cuerda y te dice si está floja, demasiado tensa o afinada. Después, cambia al metrónomo y practica a tempo.
 
 CÓMO LEERLO
 • A la izquierda de la línea central: la cuerda está floja. Ténsala.
@@ -30,12 +30,18 @@ INSTRUMENTOS
 
 La afinación estándar ya viene elegida. OpenTuner reconoce la cuerda que tocaste, o puedes tocar una cuerda para fijarla.
 
+METRÓNOMO
+• Un pentagrama avanza bajo un cursor, como una partitura que pasa, con una columna suave para cada tiempo y las barras de cada compás.
+• Tempo de 30 a 250 BPM: arrastra el tambor de números, marca el ritmo con TAP o elige una indicación (Largo, Adagio, Andante, Allegro, Presto...).
+• Compases 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 y 12/8, con los tiempos acentuados.
+• Con sonido o solo visual. Suena junto con la música de otras apps.
+
 SIMPLE A PROPÓSITO
 • Sin anuncios. Ni ahora, ni después.
-• Sin cuenta, sin rastreo, sin compras dentro de la app.
+• Sin cuenta, sin rastreo, sin recopilar datos, sin compras dentro de la app.
 • Un solo permiso: el micrófono. El sonido se analiza en el teléfono y nunca se graba.
 • Sin permiso de internet: funciona en cualquier lugar, sin conexión.
 • Tema claro y oscuro, notas en C D E o Do Re Mi, referencia del La (A4) ajustable.
 
 CÓDIGO ABIERTO
-OpenTuner es libre y de código abierto, bajo la licencia Apache 2.0. El código está en GitHub: github.com/guilhermefeitosa66/open-tuner
+OpenTuner es libre y de código abierto, bajo la licencia Apache 2.0: cualquiera puede leer y auditar lo que hace. El código está en GitHub: github.com/guilhermefeitosa66/open-tuner

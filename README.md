@@ -12,8 +12,9 @@
 <h1 align="center">OpenTuner</h1>
 
 <p align="center">
-  A string tuner that only tunes. Free and open source, with no ads, no account and no internet:
-  open it, pluck a string, and it tells you if the string is loose, too tight or in tune.
+  A string tuner with a metronome, and nothing more. Free and open source, with no ads, no account,
+  no data collection and no internet: open it, pluck a string, and it tells you if the string is
+  loose, too tight or in tune. Then switch to the metronome and practice in time.
 </p>
 
 <p align="center">
@@ -88,7 +89,9 @@ its own part too: it refuses to install an update signed with any other key over
 
 ## What it does
 
-The whole app is one screen. A marker runs sideways over a center line:
+The app is one screen with two tools, picked at the top: **Tuner** and **Metronome**.
+
+In the tuner, a marker runs sideways over a center line:
 
 - **left of the line:** the string is loose (flat). Tighten it.
 - **right of the line:** it is too tight (sharp). Loosen it.
@@ -109,8 +112,23 @@ cue: every state also has a position, a sign (− or +) and a written instructio
   note. **Start over** clears the checks, to tune the next instrument.
 - **Settings:** light or dark theme (or the system's), C D E or Do Re Mi note names, reference A4
   from 430 to 450 Hz, normal (±5 cents) or fine (±2 cents) precision, keep the screen on while
-  tuning, and the language: English, Português or Español. By default it follows the phone's
-  language, and falls back to English. Everything is remembered.
+  the tuner or the metronome is open, and the language: English, Português or Español. By default
+  it follows the phone's language, and falls back to English. Everything is remembered.
+
+### Metronome
+
+A percussion staff scrolls under a fixed cursor, like sheet music going by: each beat has a soft
+column that shows how long it lasts, the one under the cursor lights up with the click, and the bar
+lines of each measure arrive and pass.
+
+- **Tempo** from 30 to 250 BPM: drag the number wheel up or down, use − and +, or tap **TAP** along
+  with the music. A row of tempo markings (Grave, Largo, Adagio, Andante, Moderato, Allegro, Vivace,
+  Presto...) jumps straight to each one.
+- **Time signature:** 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 and 12/8, with the first beat accented and
+  the groups marked (6/8 counts 3+3; 7/8, 2+2+3). In eighth-note signatures the BPM counts eighths.
+- **Sound or visual only.** The click is synthesized on the phone and plays along with music from
+  other apps. While the metronome is open the microphone is off, and it stops when the app goes to
+  the background.
 
 ### Instruments
 

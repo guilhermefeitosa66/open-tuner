@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_tuner/app/app.dart';
+import 'package:open_tuner/audio/som_metronomo.dart';
 import 'package:open_tuner/audio/tocador.dart';
 import 'package:open_tuner/dados/preferencias.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +19,39 @@ class AppAberto {
   int vibracoes = 0;
   final List<bool> telaLigada = [];
   final TocadorFalso tocador = TocadorFalso();
+  final SomMetronomoFalso somMetronomo = SomMetronomoFalso();
+
+  /// O relógio do metrônomo, que o teste adianta à mão.
+  Duration agora = Duration.zero;
+}
+
+/// Anota o que o metrônomo mandou tocar, sem som nenhum.
+class SomMetronomoFalso implements SomMetronomo {
+  /// Os trechos tocados, na ordem.
+  final List<Uint8List> trechos = [];
+  int paradas = 0;
+  bool tocando = false;
+
+  /// O que [posicao] devolve.
+  Duration? posicaoInformada;
+
+  @override
+  Future<void> tocar(Uint8List wav) async {
+    trechos.add(wav);
+    tocando = true;
+  }
+
+  @override
+  Future<void> parar() async {
+    paradas++;
+    tocando = false;
+  }
+
+  @override
+  Future<Duration?> posicao() async => posicaoInformada;
+
+  @override
+  void descartar() {}
 }
 
 /// Anota o que o app mandou tocar, sem som nenhum.
@@ -73,6 +109,8 @@ Future<AppAberto> abrirApp(
       definirTelaLigada: (ligada) async => aberto.telaLigada.add(ligada),
       vibrar: () async => aberto.vibracoes++,
       tocador: aberto.tocador,
+      somMetronomo: aberto.somMetronomo,
+      relogioMetronomo: () => aberto.agora,
     ),
   );
   // Localizações, permissão e início da escuta.

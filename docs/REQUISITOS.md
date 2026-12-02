@@ -5,8 +5,9 @@ o que fica para depois e o que está fora de propósito.
 
 ## 1. O que é
 
-Um afinador de instrumentos de corda para Android, livre, sem anúncios e sem conta. Abre, escuta
-a corda e mostra se ela está frouxa, apertada ou afinada. Nada além disso.
+Um afinador de instrumentos de corda, com metrônomo, livre, sem anúncios e sem conta. Abre, escuta
+a corda e mostra se ela está frouxa, apertada ou afinada; ao lado, um metrônomo para estudar no
+tempo. Nada além disso.
 
 A interface parte do afinador do GuitarTuna, que resolveu bem a leitura do estado da corda: um
 ponteiro que corre na horizontal e deixa um rastro rolando para baixo. O que muda é o resto. A barra
@@ -14,8 +15,10 @@ inferior, que lá leva a músicas, aulas e ferramentas, aqui só escolhe instrum
 
 ### Princípios
 
-- **Uma tela.** O afinador é o aplicativo. Instrumento, afinação e ajustes abrem por cima dele, em
-  folhas que sobem da barra inferior, e fecham de volta para o afinador.
+- **Uma tela, duas ferramentas.** O afinador e o metrônomo (desde a 1.2, pedido de um usuário na
+  issue #2) dividem a mesma tela, escolhidos num seletor no alto. Instrumento, afinação e ajustes
+  abrem por cima, em folhas que sobem da barra inferior, e fecham de volta para a ferramenta.
+  Ferramenta nova só entra se servir a quem afina e estuda o instrumento, e sem pesar no resto.
 - **Funciona sem internet, sempre.** O APK não declara a permissão de internet.
 - **Só o microfone.** É a única permissão pedida. O áudio é analisado em memória e descartado: não
   é gravado em disco nem sai do aparelho.
@@ -255,10 +258,11 @@ Abertos pelo ícone no canto do topo, na mesma folha que sobe de baixo.
 | Nome das notas | C D E · Dó Ré Mi | C D E |
 | Precisão | Normal (±5 cents) · Fina (±2 cents) | Normal |
 | Referência do Lá (A4) | 430 a 450 Hz, de 1 em 1 | 440 Hz |
-| Manter a tela ligada | ligado · desligado | ligado, só com o afinador aberto |
+| Manter a tela ligada | ligado · desligado | ligado, só com o afinador ou o metrônomo aberto |
 
 **RF-18 · Memória.** Instrumento, afinação e ajustes são guardados no aparelho e restaurados ao
-abrir. O modo Auto não: o app abre sempre nele (RF-04).
+abrir. O modo Auto não: o app abre sempre nele (RF-04). A ferramenta aberta (afinador ou
+metrônomo), o andamento, o compasso e o som do metrônomo também são guardados.
 
 ### Permissão do microfone
 
@@ -266,6 +270,53 @@ abrir. O modo Auto não: o app abre sempre nele (RF-04).
 usado só para ouvir a corda, e nada é gravado. Se a permissão for negada, a área do gráfico mostra o
 motivo e um botão que abre as configurações do app no Android. O resto da interface continua
 utilizável: dá para escolher instrumento e afinação.
+
+### Metrônomo
+
+O design está no canvas "OpenTuner · Propostas de metrônomo" do Claude Design (proposta D, "Pauta
+rolando", com as colunas de tempo).
+
+**RF-20 · Seletor.** Abaixo do topo, uma pílula com **Afinador** e **Metrônomo**. Trocar para o
+metrônomo fecha o microfone e esconde a chave Auto e a barra inferior; voltar ao afinador reabre o
+microfone. O app abre na ferramenta usada por último.
+
+**RF-21 · Pauta.** Uma faixa de borda a borda com uma pauta de percussão (clave de percussão e
+fórmula de compasso fixas à esquerda) que corre da direita para a esquerda sob um cursor fixo, a
+cerca de um terço da largura. Uma nota por tempo, na linha do meio: semínimas nos compassos de
+semínima e colcheias ligadas por grupo nos de colcheia. O acento (>) marca o primeiro tempo (maior)
+e o começo de cada grupo. Barras e números de compasso passam junto.
+
+- **Colunas de tempo:** cada tempo tem uma coluna suave, do instante dele até o próximo, com a nota
+  logo depois do começo. A coluna sob o cursor fica mais marcada (a do tempo que soa), as do
+  compasso atual levemente tingidas, as outras quase apagadas. O cursor encosta na nota no clique e
+  fica dentro da coluna acesa o tempo todo.
+- **Luzes:** embaixo da pauta, um ponto por tempo do compasso; o do tempo atual acende, o do
+  primeiro tempo é maior.
+- Notas que já passaram esmaecem.
+
+**RF-22 · Andamento.** De 30 a 250 BPM, 96 na primeira abertura. Três jeitos de mudar:
+
+- um tambor de números que se arrasta para cima (mais rápido) e para baixo, entre os botões − e +;
+- uma fila de andamentos com nome (Grave 35, Largo 50, Larghetto 63, Adagio 70, Andante 92,
+  Moderato 112, Allegro 132, Vivace 166, Presto 184, Prestissimo 208), que rola para os lados sem
+  barra de rolagem, com as bordas esmaecidas; o andamento atual fica marcado e a fila rola até ele;
+- o botão **TAP**: a média dos intervalos dos últimos 5 toques; uma pausa de mais de 2 s começa a
+  contagem de novo.
+
+Embaixo do número, "BPM" e o nome italiano da faixa atual. Os nomes não se traduzem.
+
+**RF-23 · Compasso.** Um controle deslizante de oito paradas: 2/4, 3/4, 4/4 (padrão), 5/4 (3+2),
+6/8 (3+3), 7/8 (2+2+3), 9/8 (3+3+3) e 12/8 (3+3+3+3). Nos compassos de colcheia o BPM conta as
+colcheias. O clique tem três pesos: forte no primeiro tempo, médio no começo de cada grupo, normal
+no resto.
+
+**RF-24 · Tocar.** Três botões redondos no pé: **TAP**, tocar/parar (o maior) e som ligado/desligado
+(só o visual). O som é um trecho de compassos inteiros, de pelo menos 8 s, sintetizado no aparelho
+e tocado em laço: o ritmo não depende de temporizador. Mudar o andamento recomeça no primeiro tempo
+do compasso seguinte, 300 ms depois do último ajuste (arrastar o tambor não recomeça a cada BPM);
+mudar o compasso recomeça na hora. O som toca junto com a música de outros apps, sem abaixar o
+volume dela. O metrônomo para ao trocar para o afinador e quando o app vai para segundo plano: nada
+toca escondido. A tela fica ligada pelo mesmo ajuste do afinador.
 
 ## 4. Requisitos não funcionais
 
@@ -397,11 +448,15 @@ features → dominio → core
   escolheu um nos ajustes) e lista as opções do seletor.
 - `lib/features/afinador/`: a tela, o rastro (um `CustomPainter`), a cabeça do instrumento (outro
   `CustomPainter`) e as folhas de seleção.
+- `lib/features/metronomo/`: o `ControladorMetronomo`, a pauta (um `CustomPainter` redesenhado a cada
+  quadro por um `Ticker`) e os controles. Compassos, acentos, andamentos e o TAP ficam em
+  `lib/dominio/metronomo.dart`; o clique e o trecho em laço, em `lib/audio/sintese.dart`; quem toca,
+  em `lib/audio/som_metronomo.dart` (`audioplayers`, o mesmo plugin da corda de referência).
 - Captura de áudio: o plugin `record`, que entrega PCM em stream no Android. Se ele não servir, um
   canal de plataforma com `AudioRecord` é pequeno o bastante para escrever à mão.
 - Estado: `ChangeNotifier` e `ValueNotifier` (`ControladorAfinador`), sem Riverpod: é uma tela só, e o
   ponteiro escuta só o que muda a cada leitura, sem reconstruir a árvore.
-- Tela ligada: `wakelock_plus`, só enquanto o afinador estiver em primeiro plano.
+- Tela ligada: `wakelock_plus`, só enquanto o afinador ou o metrônomo estiver em primeiro plano.
 
 ## 7. Fora da versão 1.0
 
@@ -415,8 +470,8 @@ features → dominio → core
 - mais idiomas pela comunidade (francês, alemão, italiano, japonês e outros), com a notação alemã;
 - publicação no F-Droid.
 
-**Fora de propósito:** músicas, cifras, aulas, metrônomo, gravação, conta de usuário, nuvem,
-anúncios, compras dentro do app.
+**Fora de propósito:** músicas, cifras, aulas, gravação, conta de usuário, nuvem, anúncios,
+compras dentro do app. O metrônomo saiu desta lista na 1.2 (RF-20 a RF-24).
 
 ## 8. Roteiro
 

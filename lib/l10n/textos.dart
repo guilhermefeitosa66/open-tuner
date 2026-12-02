@@ -294,7 +294,7 @@ abstract class Textos {
   /// Explains the keep screen on setting
   ///
   /// In en, this message translates to:
-  /// **'Only while the tuner is open'**
+  /// **'Only while the tuner or the metronome is open'**
   String get manterTelaLigadaDescricao;
 
   /// About line at the bottom of the settings
@@ -642,7 +642,7 @@ abstract class Textos {
   /// Short description at the top of the About screen
   ///
   /// In en, this message translates to:
-  /// **'A free and open source string tuner, with no ads and no internet. Part of Libre Apps.'**
+  /// **'A free and open source string tuner with a metronome, with no ads and no internet. Part of Libre Apps.'**
   String get sobreDescricao;
 
   /// About screen: opens the source code
@@ -668,6 +668,114 @@ abstract class Textos {
   /// In en, this message translates to:
   /// **'Licenses'**
   String get linkLicencas;
+
+  /// Tool selector: the tuner
+  ///
+  /// In en, this message translates to:
+  /// **'Tuner'**
+  String get afinador;
+
+  /// Tool selector: the metronome
+  ///
+  /// In en, this message translates to:
+  /// **'Metronome'**
+  String get metronomo;
+
+  /// Accessibility label of the tuner/metronome selector
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get ferramenta;
+
+  /// Accessibility label of the metronome tempo (BPM) control
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get andamento;
+
+  /// Short unit label shown under the metronome tempo
+  ///
+  /// In en, this message translates to:
+  /// **'BPM'**
+  String get bpm;
+
+  /// Accessibility label of the row of named tempos (Largo, Andante...)
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo markings'**
+  String get andamentos;
+
+  /// Label of the metronome time signature control (2/4, 6/8...)
+  ///
+  /// In en, this message translates to:
+  /// **'Time signature'**
+  String get compasso;
+
+  /// Metronome play button
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get tocarMetronomo;
+
+  /// Metronome stop button
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get pararMetronomo;
+
+  /// Short label of the tap-tempo button
+  ///
+  /// In en, this message translates to:
+  /// **'TAP'**
+  String get tap;
+
+  /// Accessibility description of the tap-tempo button
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the beat to set the tempo'**
+  String get tapDescricao;
+
+  /// Metronome: sound is off; tapping turns it on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the sound on'**
+  String get ligarSom;
+
+  /// Metronome: sound is on; tapping leaves only the visual beat
+  ///
+  /// In en, this message translates to:
+  /// **'Mute (visual only)'**
+  String get desligarSom;
+
+  /// Metronome: lowers the tempo by 1 BPM
+  ///
+  /// In en, this message translates to:
+  /// **'Slower'**
+  String get maisDevagar;
+
+  /// Metronome: raises the tempo by 1 BPM
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get maisRapido;
+
+  /// Accessibility value of the metronome tempo
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} beats per minute'**
+  String batidasPorMinuto(int bpm);
+
+  /// Accessibility description of the metronome staff; compasso is a time signature like 4/4
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolling staff in {compasso}, with the current beat under the cursor'**
+  String pautaDescricao(String compasso);
+
+  /// Italian tempo marking; the same in every language
+  ///
+  /// In en, this message translates to:
+  /// **'{andamento, select, grave{Grave} largo{Largo} larghetto{Larghetto} adagio{Adagio} andante{Andante} moderato{Moderato} allegro{Allegro} vivace{Vivace} presto{Presto} prestissimo{Prestissimo} other{{andamento}}}'**
+  String nomeAndamento(String andamento);
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

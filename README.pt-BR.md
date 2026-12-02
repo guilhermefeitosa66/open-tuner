@@ -12,8 +12,9 @@
 <h1 align="center">OpenTuner</h1>
 
 <p align="center">
-  Afinador de instrumentos de corda. Livre, sem anúncios, sem conta e sem internet: abre, escuta a
-  corda e diz se ela está frouxa, apertada ou afinada.
+  Um afinador de cordas com metrônomo, e nada além disso. Livre e de código aberto, sem anúncios,
+  sem conta, sem coleta de dados e sem internet: abre, escuta a corda e diz se ela está frouxa,
+  apertada ou afinada. Depois, troque para o metrônomo e estude no tempo.
 </p>
 
 <p align="center">
@@ -89,7 +90,9 @@ chave.
 
 ## O que faz
 
-O app inteiro é uma tela. Um marcador corre na horizontal sobre uma linha no centro:
+O app é uma tela com duas ferramentas, escolhidas no alto: **Afinador** e **Metrônomo**.
+
+No afinador, um marcador corre na horizontal sobre uma linha no centro:
 
 - **à esquerda da linha:** a corda está frouxa. Aperte.
 - **à direita da linha:** está apertada demais. Afrouxe.
@@ -109,9 +112,24 @@ também tem posição, sinal (− ou +) e texto.
   leve e a corda ganha um ✓ verde. Isso se repete toda vez que a corda volta à nota. **Recomeçar**
   limpa as marcas para afinar o próximo instrumento.
 - **Ajustes:** tema claro ou escuro (ou o do sistema), notas em C D E ou Dó Ré Mi, referência do Lá
-  (A4) de 430 a 450 Hz, precisão normal (±5 cents) ou fina (±2 cents), tela ligada enquanto afina,
-  e o idioma: português, inglês ou espanhol. Por padrão segue o idioma do aparelho e, quando ele não
-  é suportado, fica em inglês. Tudo fica guardado.
+  (A4) de 430 a 450 Hz, precisão normal (±5 cents) ou fina (±2 cents), tela ligada com o afinador
+  ou o metrônomo aberto, e o idioma: português, inglês ou espanhol. Por padrão segue o idioma do
+  aparelho e, quando ele não é suportado, fica em inglês. Tudo fica guardado.
+
+### Metrônomo
+
+Uma pauta de percussão corre sob um cursor fixo, como uma partitura passando: cada tempo tem uma
+coluna suave que mostra quanto ele dura, a que está sob o cursor acende junto com o clique, e as
+barras de cada compasso chegam e passam.
+
+- **Andamento** de 30 a 250 BPM: arraste o tambor de números para cima ou para baixo, use − e +, ou
+  toque **TAP** no ritmo da música. Uma fila de andamentos (Grave, Largo, Adagio, Andante, Moderato,
+  Allegro, Vivace, Presto...) leva direto a cada um.
+- **Compasso:** 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, com o primeiro tempo acentuado e os
+  grupos marcados (6/8 conta 3+3; 7/8, 2+2+3). Nos compassos de colcheia o BPM conta as colcheias.
+- **Com som ou só no visual.** O clique é sintetizado no celular e toca junto com a música de
+  outros apps. Com o metrônomo aberto o microfone fica desligado, e ele para quando o app vai para
+  segundo plano.
 
 ### Instrumentos
 

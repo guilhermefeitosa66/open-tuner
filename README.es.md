@@ -12,8 +12,9 @@
 <h1 align="center">OpenTuner</h1>
 
 <p align="center">
-  Un afinador de cuerdas que solo afina. Libre y de código abierto, sin anuncios, sin cuenta y sin
-  internet: lo abres, tocas una cuerda y te dice si está floja, demasiado tensa o afinada.
+  Un afinador de cuerdas con metrónomo, y nada más. Libre y de código abierto, sin anuncios, sin
+  cuenta, sin recopilar datos y sin internet: lo abres, tocas una cuerda y te dice si está floja,
+  demasiado tensa o afinada. Después, cambia al metrónomo y practica a tempo.
 </p>
 
 <p align="center">
@@ -89,7 +90,9 @@ también hace su parte: no instala encima de OpenTuner una actualización firmad
 
 ## Qué hace
 
-Toda la app es una pantalla. Un marcador se mueve en horizontal sobre una línea central:
+La app es una pantalla con dos herramientas, elegidas arriba: **Afinador** y **Metrónomo**.
+
+En el afinador, un marcador se mueve en horizontal sobre una línea central:
 
 - **a la izquierda de la línea:** la cuerda está floja. Ténsala.
 - **a la derecha de la línea:** está demasiado tensa. Aflójala.
@@ -109,9 +112,24 @@ información: cada estado también tiene posición, signo (− o +) y texto.
   vibra un instante y la cuerda recibe un ✓ verde. Se repite cada vez que la cuerda vuelve a la
   nota. **Reiniciar** borra las marcas para afinar el siguiente instrumento.
 - **Ajustes:** tema claro u oscuro (o el del sistema), notas en C D E o Do Re Mi, referencia del La
-  (A4) de 430 a 450 Hz, precisión normal (±5 cents) o fina (±2 cents), pantalla encendida mientras
-  afinas, y el idioma: español, inglés o portugués. Por defecto sigue el idioma del teléfono y, si no
-  está disponible, usa inglés. Todo queda guardado.
+  (A4) de 430 a 450 Hz, precisión normal (±5 cents) o fina (±2 cents), pantalla encendida con el
+  afinador o el metrónomo abierto, y el idioma: español, inglés o portugués. Por defecto sigue el
+  idioma del teléfono y, si no está disponible, usa inglés. Todo queda guardado.
+
+### Metrónomo
+
+Un pentagrama de percusión avanza bajo un cursor fijo, como una partitura que pasa: cada tiempo
+tiene una columna suave que muestra cuánto dura, la que está bajo el cursor se enciende con el
+clic, y las barras de cada compás llegan y pasan.
+
+- **Tempo** de 30 a 250 BPM: arrastra el tambor de números hacia arriba o hacia abajo, usa − y +, o
+  toca **TAP** al ritmo de la música. Una fila de indicaciones (Grave, Largo, Adagio, Andante,
+  Moderato, Allegro, Vivace, Presto...) lleva directo a cada una.
+- **Compás:** 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 y 12/8, con el primer tiempo acentuado y los grupos
+  marcados (6/8 cuenta 3+3; 7/8, 2+2+3). En los compases de corchea, el BPM cuenta corcheas.
+- **Con sonido o solo visual.** El clic se sintetiza en el teléfono y suena junto con la música de
+  otras apps. Con el metrónomo abierto el micrófono está apagado, y se detiene cuando la app pasa a
+  segundo plano.
 
 ### Instrumentos
 

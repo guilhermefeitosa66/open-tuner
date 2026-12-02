@@ -3,9 +3,13 @@ import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../dominio/estado_corda.dart';
+import '../dominio/metronomo.dart';
 
 /// Tema escolhido nos ajustes.
 enum TemaEscolhido { sistema, claro, escuro }
+
+/// A ferramenta aberta na tela: o afinador ou o metrônomo.
+enum Ferramenta { afinador, metronomo }
 
 /// Como os nomes das notas aparecem: letras (C D E) ou solfejo (Dó Ré Mi).
 enum Notacao { letras, solfejo }
@@ -35,6 +39,10 @@ class Preferencias {
   static const _chaveA4 = 'a4';
   static const _chaveTelaLigada = 'telaLigada';
   static const _chaveIdioma = 'idioma';
+  static const _chaveFerramenta = 'ferramenta';
+  static const _chaveBpm = 'metronomoBpm';
+  static const _chaveCompasso = 'metronomoCompasso';
+  static const _chaveSomMetronomo = 'metronomoSom';
 
   /// Id do instrumento, ou null na primeira abertura.
   String? get instrumento => _disco.getString(_chaveInstrumento);
@@ -68,6 +76,31 @@ class Preferencias {
   /// idioma do aparelho.
   String? get idioma => _disco.getString(_chaveIdioma);
   set idioma(String? codigo) => _gravarTexto(_chaveIdioma, codigo);
+
+  /// A ferramenta que estava aberta da última vez.
+  Ferramenta get ferramenta =>
+      _lerEnum(Ferramenta.values, _chaveFerramenta, Ferramenta.afinador);
+  set ferramenta(Ferramenta valor) =>
+      _gravarTexto(_chaveFerramenta, valor.name);
+
+  /// Andamento do metrônomo, em BPM.
+  int get bpm => limitarBpm(_disco.getInt(_chaveBpm) ?? bpmPadrao);
+  set bpm(int valor) => unawaited(_disco.setInt(_chaveBpm, valor));
+
+  /// Índice do compasso do metrônomo em [compassos], pelo rótulo ("6/8").
+  int get compasso {
+    final rotulo = _disco.getString(_chaveCompasso);
+    final i = compassos.indexWhere((c) => c.rotulo == rotulo);
+    return i < 0 ? compassoPadrao : i;
+  }
+
+  set compasso(int indice) =>
+      _gravarTexto(_chaveCompasso, compassos[indice].rotulo);
+
+  /// O metrônomo com som (true) ou só no visual.
+  bool get somMetronomo => _disco.getBool(_chaveSomMetronomo) ?? true;
+  set somMetronomo(bool valor) =>
+      unawaited(_disco.setBool(_chaveSomMetronomo, valor));
 
   T _lerEnum<T extends Enum>(List<T> valores, String chave, T padrao) {
     final nome = _disco.getString(chave);

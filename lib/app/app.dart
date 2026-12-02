@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../audio/fonte_audio.dart';
+import '../audio/som_metronomo.dart';
 import '../audio/tocador.dart';
 import '../dados/ajustes.dart';
 import '../dados/preferencias.dart';
 import '../features/afinador/controlador_afinador.dart';
 import '../features/afinador/tela_afinador.dart';
+import '../features/metronomo/controlador_metronomo.dart';
 import '../l10n/textos.dart';
 import 'idioma.dart';
 import 'tema.dart';
@@ -24,6 +26,8 @@ class AppOpenTuner extends StatefulWidget {
     this.definirTelaLigada,
     this.vibrar,
     this.tocador,
+    this.somMetronomo,
+    this.relogioMetronomo,
   });
 
   final Preferencias preferencias;
@@ -37,6 +41,10 @@ class AppOpenTuner extends StatefulWidget {
 
   /// Os sons (corda de referência e aviso de afinada); idem.
   final Tocador? tocador;
+
+  /// O som do metrônomo e o relógio dele; idem.
+  final SomMetronomo? somMetronomo;
+  final Relogio? relogioMetronomo;
 
   @override
   State<AppOpenTuner> createState() => _AppOpenTunerState();
@@ -81,6 +89,8 @@ class _AppOpenTunerState extends State<AppOpenTuner> {
           definirTelaLigada: widget.definirTelaLigada,
           vibrar: widget.vibrar,
           tocador: widget.tocador,
+          somMetronomo: widget.somMetronomo,
+          relogioMetronomo: widget.relogioMetronomo,
         ),
       ),
     );
