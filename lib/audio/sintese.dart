@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../dominio/metronomo.dart';
+
 /// Sons do app, sintetizados aqui mesmo: nenhuma gravação de terceiros, nenhum
 /// arquivo com licença para acompanhar. Dart puro, testável sem aparelho.
 
@@ -68,6 +70,70 @@ Float64List somAfinada({int taxa = taxaSintese}) {
   _moldar(amostras, taxa, ataque: 0.002, soltura: 0.08);
   _normalizar(amostras, 0.6);
   return amostras;
+}
+
+/// O clique do metrônomo: uma batida curta de madeira, mais aguda e mais
+/// forte no tempo [acento] forte. Duas parciais inarmônicas que morrem em
+/// poucas dezenas de milissegundos.
+Float64List cliqueMetronomo(Acento acento, {int taxa = taxaSintese}) {
+  const duracao = 0.06;
+  final total = (duracao * taxa).round();
+  final amostras = Float64List(total);
+  final (frequencia, peso) = switch (acento) {
+    Acento.forte => (1760.0, 1.0),
+    Acento.medio => (1320.0, 0.75),
+    Acento.normal => (990.0, 0.6),
+  };
+  for (var i = 0; i < total; i++) {
+    final t = i / taxa;
+    amostras[i] =
+        peso *
+        math.exp(-t * 80) *
+        (math.sin(2 * math.pi * frequencia * t) +
+            0.35 *
+                math.sin(2 * math.pi * frequencia * 2.4 * t) *
+                math.exp(-t * 60));
+  }
+  _moldar(amostras, taxa, ataque: 0.0008, soltura: 0.01);
+  return amostras;
+}
+
+/// Quantas amostras dura um tempo no [bpm]. Inteiro, para os cliques caírem
+/// sempre na mesma amostra; o erro do arredondamento fica abaixo de um
+/// centésimo de milissegundo por tempo.
+int amostrasPorTempo(int bpm, {int taxa = taxaSintese}) =>
+    (taxa * 60 / bpm).round();
+
+/// O trecho que o metrônomo toca em laço: compassos inteiros de cliques, com
+/// pelo menos [duracaoMinima] segundos, para a emenda do laço ser rara. Os
+/// cliques ficam no começo de cada tempo, então o laço recomeça exatamente
+/// no primeiro tempo de um compasso.
+({Float64List amostras, int compassos}) trechoMetronomo({
+  required int bpm,
+  required Compasso compasso,
+  double duracaoMinima = 8,
+  int taxa = taxaSintese,
+}) {
+  final porTempo = amostrasPorTempo(bpm, taxa: taxa);
+  final porCompasso = porTempo * compasso.tempos;
+  final quantos = math.max(1, (duracaoMinima * taxa / porCompasso).ceil());
+  final amostras = Float64List(porCompasso * quantos);
+  final cliques = {
+    for (final acento in Acento.values)
+      acento: cliqueMetronomo(acento, taxa: taxa),
+  };
+  final acentos = compasso.acentos;
+  for (var c = 0; c < quantos; c++) {
+    for (var t = 0; t < compasso.tempos; t++) {
+      final clique = cliques[acentos[t]]!;
+      final inicio = (c * compasso.tempos + t) * porTempo;
+      final fim = math.min(clique.length, porTempo);
+      for (var i = 0; i < fim; i++) {
+        amostras[inicio + i] += clique[i] * 0.8;
+      }
+    }
+  }
+  return (amostras: amostras, compassos: quantos);
 }
 
 /// Duração, em segundos, de [amostras] na [taxa].

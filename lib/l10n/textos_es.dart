@@ -130,7 +130,7 @@ class TextosEs extends Textos {
 
   @override
   String get manterTelaLigadaDescricao =>
-      'Solo mientras el afinador esté abierto';
+      'Solo con el afinador o el metrónomo abierto';
 
   @override
   String sobre(String versao) {
@@ -315,7 +315,7 @@ class TextosEs extends Textos {
 
   @override
   String get sobreDescricao =>
-      'Un afinador de cuerdas libre y de código abierto, sin anuncios y sin internet. Forma parte de Libre Apps.';
+      'Un afinador de cuerdas con metrónomo, libre y de código abierto, sin anuncios y sin internet. Forma parte de Libre Apps.';
 
   @override
   String get linkCodigo => 'Código fuente en GitHub';
@@ -328,4 +328,77 @@ class TextosEs extends Textos {
 
   @override
   String get linkLicencas => 'Licencias';
+
+  @override
+  String get afinador => 'Afinador';
+
+  @override
+  String get metronomo => 'Metrónomo';
+
+  @override
+  String get ferramenta => 'Herramienta';
+
+  @override
+  String get andamento => 'Tempo';
+
+  @override
+  String get bpm => 'BPM';
+
+  @override
+  String get andamentos => 'Indicaciones de tempo';
+
+  @override
+  String get compasso => 'Compás';
+
+  @override
+  String get tocarMetronomo => 'Iniciar';
+
+  @override
+  String get pararMetronomo => 'Detener';
+
+  @override
+  String get tap => 'TAP';
+
+  @override
+  String get tapDescricao => 'Toca al ritmo para marcar el tempo';
+
+  @override
+  String get ligarSom => 'Activar el sonido';
+
+  @override
+  String get desligarSom => 'Silenciar (solo visual)';
+
+  @override
+  String get maisDevagar => 'Más lento';
+
+  @override
+  String get maisRapido => 'Más rápido';
+
+  @override
+  String batidasPorMinuto(int bpm) {
+    return '$bpm pulsos por minuto';
+  }
+
+  @override
+  String pautaDescricao(String compasso) {
+    return 'Pentagrama que avanza en $compasso, con el tiempo actual bajo el cursor';
+  }
+
+  @override
+  String nomeAndamento(String andamento) {
+    String _temp0 = intl.Intl.selectLogic(andamento, {
+      'grave': 'Grave',
+      'largo': 'Largo',
+      'larghetto': 'Larghetto',
+      'adagio': 'Adagio',
+      'andante': 'Andante',
+      'moderato': 'Moderato',
+      'allegro': 'Allegro',
+      'vivace': 'Vivace',
+      'presto': 'Presto',
+      'prestissimo': 'Prestissimo',
+      'other': '$andamento',
+    });
+    return '$_temp0';
+  }
 }

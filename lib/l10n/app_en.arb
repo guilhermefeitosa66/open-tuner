@@ -162,7 +162,7 @@
   "@manterTelaLigada": {
     "description": "Setting: keep the screen awake"
   },
-  "manterTelaLigadaDescricao": "Only while the tuner is open",
+  "manterTelaLigadaDescricao": "Only while the tuner or the metronome is open",
   "@manterTelaLigadaDescricao": {
     "description": "Explains the keep screen on setting"
   },
@@ -418,7 +418,7 @@
       }
     }
   },
-  "sobreDescricao": "A free and open source string tuner, with no ads and no internet. Part of Libre Apps.",
+  "sobreDescricao": "A free and open source string tuner with a metronome, with no ads and no internet. Part of Libre Apps.",
   "@sobreDescricao": {
     "description": "Short description at the top of the About screen"
   },
@@ -437,5 +437,93 @@
   "linkLicencas": "Licenses",
   "@linkLicencas": {
     "description": "About screen: opens the licenses of the app and its libraries"
+  },
+  "afinador": "Tuner",
+  "@afinador": {
+    "description": "Tool selector: the tuner"
+  },
+  "metronomo": "Metronome",
+  "@metronomo": {
+    "description": "Tool selector: the metronome"
+  },
+  "ferramenta": "Tool",
+  "@ferramenta": {
+    "description": "Accessibility label of the tuner/metronome selector"
+  },
+  "andamento": "Tempo",
+  "@andamento": {
+    "description": "Accessibility label of the metronome tempo (BPM) control"
+  },
+  "bpm": "BPM",
+  "@bpm": {
+    "description": "Short unit label shown under the metronome tempo"
+  },
+  "andamentos": "Tempo markings",
+  "@andamentos": {
+    "description": "Accessibility label of the row of named tempos (Largo, Andante...)"
+  },
+  "compasso": "Time signature",
+  "@compasso": {
+    "description": "Label of the metronome time signature control (2/4, 6/8...)"
+  },
+  "tocarMetronomo": "Start",
+  "@tocarMetronomo": {
+    "description": "Metronome play button"
+  },
+  "pararMetronomo": "Stop",
+  "@pararMetronomo": {
+    "description": "Metronome stop button"
+  },
+  "tap": "TAP",
+  "@tap": {
+    "description": "Short label of the tap-tempo button"
+  },
+  "tapDescricao": "Tap the beat to set the tempo",
+  "@tapDescricao": {
+    "description": "Accessibility description of the tap-tempo button"
+  },
+  "ligarSom": "Turn the sound on",
+  "@ligarSom": {
+    "description": "Metronome: sound is off; tapping turns it on"
+  },
+  "desligarSom": "Mute (visual only)",
+  "@desligarSom": {
+    "description": "Metronome: sound is on; tapping leaves only the visual beat"
+  },
+  "maisDevagar": "Slower",
+  "@maisDevagar": {
+    "description": "Metronome: lowers the tempo by 1 BPM"
+  },
+  "maisRapido": "Faster",
+  "@maisRapido": {
+    "description": "Metronome: raises the tempo by 1 BPM"
+  },
+  "batidasPorMinuto": "{bpm} beats per minute",
+  "@batidasPorMinuto": {
+    "description": "Accessibility value of the metronome tempo",
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "pautaDescricao": "Scrolling staff in {compasso}, with the current beat under the cursor",
+  "@pautaDescricao": {
+    "description": "Accessibility description of the metronome staff; compasso is a time signature like 4/4",
+    "placeholders": {
+      "compasso": {
+        "type": "String",
+        "example": "4/4"
+      }
+    }
+  },
+  "nomeAndamento": "{andamento, select, grave{Grave} largo{Largo} larghetto{Larghetto} adagio{Adagio} andante{Andante} moderato{Moderato} allegro{Allegro} vivace{Vivace} presto{Presto} prestissimo{Prestissimo} other{{andamento}}}",
+  "@nomeAndamento": {
+    "description": "Italian tempo marking; the same in every language",
+    "placeholders": {
+      "andamento": {
+        "type": "String"
+      }
+    }
   }
 }

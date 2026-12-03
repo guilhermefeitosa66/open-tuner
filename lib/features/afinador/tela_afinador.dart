@@ -8,11 +8,14 @@ import 'package:flutter/semantics.dart';
 import '../../app/idioma.dart';
 import '../../app/tema.dart';
 import '../../audio/fonte_audio.dart';
+import '../../audio/som_metronomo.dart';
 import '../../audio/tocador.dart';
 import '../../dados/ajustes.dart';
 import '../../dados/preferencias.dart';
 import '../../dominio/estado_corda.dart';
 import '../ajustes/folha_ajustes.dart';
+import '../metronomo/controlador_metronomo.dart';
+import '../metronomo/tela_metronomo.dart';
 import 'cabeca_instrumento.dart';
 import 'controlador_afinador.dart';
 import 'desenhos.dart';
@@ -20,10 +23,12 @@ import 'folhas.dart';
 import 'grafico.dart';
 import 'nomes.dart';
 
-/// A tela do afinador, que é o aplicativo inteiro (seção 1 dos requisitos).
+/// A tela do aplicativo: o topo, o seletor entre afinador e metrônomo, e a
+/// ferramenta escolhida embaixo (seção 1 dos requisitos).
 ///
-/// Cria o [ControladorAfinador] e liga o microfone ao ciclo de vida: escuta
-/// só com o app em primeiro plano (RF-01).
+/// Cria o [ControladorAfinador] e o [ControladorMetronomo] e liga os dois ao
+/// ciclo de vida: o microfone só fica aberto com o afinador à vista e o app
+/// em primeiro plano (RF-01), e o metrônomo só toca à vista.
 class TelaAfinador extends StatefulWidget {
   const TelaAfinador({
     super.key,
@@ -34,6 +39,8 @@ class TelaAfinador extends StatefulWidget {
     this.definirTelaLigada,
     this.vibrar,
     this.tocador,
+    this.somMetronomo,
+    this.relogioMetronomo,
   });
 
   final FonteAudio fonte;
@@ -43,6 +50,8 @@ class TelaAfinador extends StatefulWidget {
   final DefinirTelaLigada? definirTelaLigada;
   final Future<void> Function()? vibrar;
   final Tocador? tocador;
+  final SomMetronomo? somMetronomo;
+  final Relogio? relogioMetronomo;
 
   @override
   State<TelaAfinador> createState() => _TelaAfinadorState();
@@ -50,7 +59,11 @@ class TelaAfinador extends StatefulWidget {
 
 class _TelaAfinadorState extends State<TelaAfinador> {
   late final ControladorAfinador _controlador;
+  late final ControladorMetronomo _metronomo;
   late final AppLifecycleListener _ciclo;
+  late Ferramenta _ferramenta = widget.preferencias.ferramenta;
+
+  bool get _noAfinador => _ferramenta == Ferramenta.afinador;
 
   @override
   void initState() {
@@ -63,21 +76,55 @@ class _TelaAfinadorState extends State<TelaAfinador> {
       vibrar: widget.vibrar,
       tocador: widget.tocador,
     );
+    _metronomo = ControladorMetronomo(
+      preferencias: widget.preferencias,
+      ajustes: widget.ajustes,
+      som: widget.somMetronomo,
+      relogio: widget.relogioMetronomo,
+      definirTelaLigada: widget.definirTelaLigada,
+    );
     // O pedido de permissão do sistema deixa o app "inativo" por um
     // instante, sem ir para segundo plano: só a pausa de verdade solta o
     // microfone, e a volta reconfere a permissão (que pode ter mudado nas
     // configurações).
     _ciclo = AppLifecycleListener(
-      onResume: () => unawaited(_controlador.retomar()),
-      onPause: () => unawaited(_controlador.pausar()),
+      onResume: _mostrarFerramenta,
+      onPause: () {
+        unawaited(_controlador.pausar());
+        _metronomo.esconder();
+      },
     );
-    unawaited(_controlador.retomar());
+    _mostrarFerramenta();
+  }
+
+  /// Liga a ferramenta à vista: o afinador volta a escutar, ou o metrônomo
+  /// fica pronto (parado, até o toque em tocar).
+  void _mostrarFerramenta() {
+    if (_noAfinador) {
+      unawaited(_controlador.retomar());
+    } else {
+      _metronomo.mostrar();
+    }
+  }
+
+  void _trocarFerramenta(Ferramenta nova) {
+    if (nova == _ferramenta) return;
+    setState(() => _ferramenta = nova);
+    widget.preferencias.ferramenta = nova;
+    if (_noAfinador) {
+      _metronomo.esconder();
+    } else {
+      // O microfone fecha antes: o metrônomo não deve ser escutado.
+      unawaited(_controlador.pausar());
+    }
+    _mostrarFerramenta();
   }
 
   @override
   void dispose() {
     _ciclo.dispose();
     _controlador.dispose();
+    _metronomo.dispose();
     super.dispose();
   }
 
@@ -93,10 +140,18 @@ class _TelaAfinadorState extends State<TelaAfinador> {
             children: [
               _Topo(
                 controlador: _controlador,
+                mostrarAuto: _noAfinador,
                 aoAbrirAjustes: () => _abrirAjustes(context),
               ),
-              Expanded(child: _AreaAfinador(controlador: _controlador)),
-              _BarraInferior(controlador: _controlador),
+              SeletorFerramenta(
+                ferramenta: _ferramenta,
+                aoEscolher: _trocarFerramenta,
+              ),
+              if (_noAfinador) ...[
+                Expanded(child: _AreaAfinador(controlador: _controlador)),
+                _BarraInferior(controlador: _controlador),
+              ] else
+                Expanded(child: ConteudoMetronomo(controlador: _metronomo)),
             ],
           ),
         ),
@@ -116,11 +171,16 @@ class _TelaAfinadorState extends State<TelaAfinador> {
   }
 }
 
-/// Topo: a marca, a chave Auto e o botão de ajustes.
+/// Topo: a marca, a chave Auto (só no afinador) e o botão de ajustes.
 class _Topo extends StatelessWidget {
-  const _Topo({required this.controlador, required this.aoAbrirAjustes});
+  const _Topo({
+    required this.controlador,
+    required this.mostrarAuto,
+    required this.aoAbrirAjustes,
+  });
 
   final ControladorAfinador controlador;
+  final bool mostrarAuto;
   final VoidCallback aoAbrirAjustes;
 
   @override
@@ -170,40 +230,41 @@ class _Topo extends StatelessWidget {
               ),
             ),
           ),
-          Semantics(
-            toggled: controlador.auto,
-            button: true,
-            label: textos.autoDescricao,
-            onTap: () => controlador.definirAuto(!controlador.auto),
-            excludeSemantics: true,
-            child: InkWell(
-              key: const Key('auto'),
-              borderRadius: BorderRadius.circular(12),
+          if (mostrarAuto)
+            Semantics(
+              toggled: controlador.auto,
+              button: true,
+              label: textos.autoDescricao,
               onTap: () => controlador.definirAuto(!controlador.auto),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        textos.auto,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.96,
-                          color: cores.textoSecundario,
+              excludeSemantics: true,
+              child: InkWell(
+                key: const Key('auto'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => controlador.definirAuto(!controlador.auto),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          textos.auto,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.96,
+                            color: cores.textoSecundario,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      TrilhoChave(ligada: controlador.auto),
-                    ],
+                        const SizedBox(width: 10),
+                        TrilhoChave(ligada: controlador.auto),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
           IconButton(
             key: const Key('abrir-ajustes'),
             tooltip: textos.ajustes,
@@ -212,6 +273,99 @@ class _Topo extends StatelessWidget {
             icon: IconeAjustes(cor: cores.textoSecundario),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A escolha entre afinador e metrônomo: duas metades de uma pílula, a
+/// escolhida em relevo. Cada metade tem 48 de altura para o toque.
+class SeletorFerramenta extends StatelessWidget {
+  const SeletorFerramenta({
+    super.key,
+    required this.ferramenta,
+    required this.aoEscolher,
+  });
+
+  final Ferramenta ferramenta;
+  final ValueChanged<Ferramenta> aoEscolher;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = context.cores;
+    final textos = context.textos;
+    Widget metade(Ferramenta f, String nome) {
+      final escolhida = f == ferramenta;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: escolhida,
+          excludeSemantics: true,
+          label: nome,
+          onTap: () => aoEscolher(f),
+          child: GestureDetector(
+            key: Key('ferramenta-${f.name}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => aoEscolher(f),
+            child: SizedBox(
+              height: 48,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: escolhida ? cores.superficie : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: escolhida
+                        ? [
+                            BoxShadow(
+                              color: cores.texto.withValues(alpha: 0.12),
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Text(
+                    nome,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 1.3),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: escolhida ? FontWeight.w700 : FontWeight.w600,
+                      color: escolhida ? cores.texto : cores.textoSecundario,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Semantics(
+      container: true,
+      label: textos.ferramenta,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: cores.superficieAlta,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            children: [
+              metade(Ferramenta.afinador, textos.afinador),
+              metade(Ferramenta.metronomo, textos.metronomo),
+            ],
+          ),
+        ),
       ),
     );
   }
