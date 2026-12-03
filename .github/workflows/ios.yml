@@ -70,9 +70,13 @@ jobs:
       # O número do build (CFBundleVersion) precisa subir a cada envio para a
       # mesma versão; o número da rodada deste workflow só cresce. A versão
       # mostrada na loja vem do pubspec.
+      #
+      # --no-codesign: sem ele, o Flutter procura um certificado no chaveiro do
+      # runner, não acha nenhum e para aqui. A assinatura acontece depois, no
+      # xcodebuild, com a chave da API.
       - name: Preparar o projeto do Xcode
         if: ${{ inputs.enviar }}
-        run: flutter build ios --release --config-only --build-number=${{ github.run_number }}
+        run: flutter build ios --release --config-only --no-codesign --build-number=${{ github.run_number }}
 
       - name: Chave da API do App Store Connect
         if: ${{ inputs.enviar }}
