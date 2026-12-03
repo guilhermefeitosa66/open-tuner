@@ -67,13 +67,17 @@ faixas infantis depois, sem mudar o código.
 
 ## App Store
 
+Os textos da ficha (nome, subtítulo, texto promocional, palavras-chave, descrição) ficam em
+`app-store-en.md`, `app-store-pt.md` e `app-store-es.md`, nos idiomas English (U.S.), Português
+(Brasil) e Español (México) do App Store Connect. A descrição é a da Play, sem falar em "permissão de
+internet", que não existe no iOS. As palavras-chave não repetem as do nome e do subtítulo: a loja
+já busca por elas.
+
 | Campo | Valor |
 |---|---|
 | Bundle ID | `io.github.guilhermefeitosa66.opentuner` (o mesmo id do Android) |
 | Aparelhos | Só iPhone, em retrato. No iPad roda no modo de compatibilidade e a ficha não pede capturas de iPad |
 | Categoria | Música (secundária: Utilidades) |
-| Subtítulo (30) | Ukulele, guitar & bass tuner |
-| Palavras-chave (100) | tuner,ukulele,guitar,bass,cavaquinho,viola,chromatic,pitch,tuning,strings,acoustic |
 | Privacidade (rótulo nutricional) | Data Not Collected |
 | Criptografia | Não usa (`ITSAppUsesNonExemptEncryption` = falso no `Info.plist`) |
 | `NSMicrophoneUsageDescription` | Em `ios/Runner/*.lproj/InfoPlist.strings`, um por idioma |
@@ -110,7 +114,8 @@ vem do `pubspec.yaml`. O build aparece no TestFlight em uns 15 minutos.
 
 - [ ] Testar pelo TestFlight num iPhone de verdade: microfone, corda de referência tocando sem
       cortar o microfone, aviso de afinada, troca de idioma.
-- [ ] Capturas de 6,9" (1320 × 2868 ou 1290 × 2796), de 3 a 10, uma série por idioma da ficha.
+- [x] Capturas de 6,9" (1290 × 2796) em `capturas/ios/<idioma>/`, geradas pelo
+      `test/capturas` e passadas pelo `tool/capturas_sem_alfa.py`.
 - [ ] URL de suporte (o site) e de política de privacidade preenchidas.
 - [ ] App Privacy: "Data Not Collected".
 - [ ] Notas para o revisor: o app só usa o microfone, não tem login; para testar, tocar qualquer
