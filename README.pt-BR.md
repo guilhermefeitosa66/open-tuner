@@ -112,8 +112,8 @@ também tem posição, sinal (− ou +) e texto.
   leve e a corda ganha um ✓ verde. Isso se repete toda vez que a corda volta à nota. **Recomeçar**
   limpa as marcas para afinar o próximo instrumento.
 - **Ajustes:** tema claro ou escuro (ou o do sistema), notas em C D E ou Dó Ré Mi, referência do Lá
-  (A4) de 430 a 450 Hz, precisão normal (±5 cents) ou fina (±2 cents), tela ligada com o afinador
-  ou o metrônomo aberto, e o idioma: português, inglês ou espanhol. Por padrão segue o idioma do
+  (A4) de 430 a 450 Hz, tolerância de ±1 a ±10 cents, sensibilidade do microfone, tela
+  ligada com o afinador ou o metrônomo aberto, e o idioma: português, inglês ou espanhol. Por padrão segue o idioma do
   aparelho e, quando ele não é suportado, fica em inglês. Tudo fica guardado.
 
 ### Metrônomo

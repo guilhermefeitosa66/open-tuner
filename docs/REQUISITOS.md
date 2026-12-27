@@ -146,7 +146,7 @@ corda fixada vale até trocar de instrumento ou fechar o app: não é guardada.
 
 **RF-06 · Indicador.** Um círculo no alto da área do gráfico mostra o desvio em cents, com sinal
 (−22, +11). O número tem histerese: só muda quando o ponteiro se afasta dele mais de meio cent mais
-40% da tolerância (2,5 cents na precisão normal), então fica parado com a corda parada e anda em
+40% da tolerância (2,5 cents com a tolerância de ±5), então fica parado com a corda parada e anda em
 escada, numa direção só, com a tarraxa girando. A posição horizontal é proporcional ao desvio, de
 −50 cents na borda esquerda a +50 na direita, passando pela linha vertical do centro:
 
@@ -154,7 +154,7 @@ escada, numa direção só, com a tarraxa girando. A posição horizontal é pro
 - **à direita da linha:** corda apertada demais, texto "Afrouxe a corda" e seta para baixo;
 - **na linha:** afinada, o número dá lugar a um ✓, o texto passa a "Afinada", a nota alvo fica
   verde e uma linha verde acende no centro do gráfico. O ✓ entra dentro da tolerância, depois do
-  ataque da palhetada, e só sai quando o desvio passa de 1,6 × a tolerância (8 cents na normal): não
+  ataque da palhetada, e só sai quando o desvio passa de 1,6 × a tolerância escolhida (8 cents com ±5): não
   pisca na borda. Uma palhetada nova é uma medição nova: o ✓ aceso só fica se as leituras depois do
   ataque cabem na metade de dentro dessa folga;
 - **dentro da tolerância, ainda sem o ✓** (no ataque da palhetada, nas primeiras leituras ou com a
@@ -176,12 +176,12 @@ que o indicador tinha naquela leitura):
 
 | Estado | Condição | Claro | Escuro |
 |---|---|---|---|
-| Afinado | o ✓ do RF-06 (entra em ±5 cents, ±2 na fina; sai além de 1,6 × isso) | `#2A7353` | `#5CC592` |
+| Afinado | o ✓ do RF-06 (entra dentro da tolerância escolhida, ±5 cents de fábrica; sai além de 1,6 × isso) | `#2A7353` | `#5CC592` |
 | Perto | até 15 cents | `#8A6400` | `#E6C24F` |
 | Longe | mais de 15 cents | `#B04A1C` | `#EE8A52` |
 
 **RF-09 · Corda afinada.** A corda solta oscila em volta da nota enquanto morre, então o tempo na
-nota é somado, não seguido: 0,6 segundo dentro da tolerância, com idas e vindas, nos últimos 2
+nota é somado, não seguido: 0,6 segundo dentro da tolerância escolhida (RF-17), com idas e vindas, nos últimos 2
 segundos marca a corda. Conta o tempo com o ✓ e o ponteiro dentro da tolerância: a corda parada na
 folga de saída do ✓ não ganha a marca. Enquanto soma, um anel verde fecha pela borda do indicador
 (só perto ou afinada; longe, não aparece); fechado, o indicador enche de verde, o aparelho vibra
@@ -191,7 +191,7 @@ verde no botão (fundo, anel e selo), na tarraxa e no fio.
 O anel e o aviso valem para toda vez que a corda chega à nota, não só para a primeira: uma corda
 afinada desafina um pouco com a tensão das seguintes, e quem afina confere de novo. O anel recomeça
 do zero (e o aviso volta a tocar quando ele fechar) quando a corda é tocada de novo (a energia passa
-2 × a média dos últimos 0,4 s; o batimento de uma nota que continua soando não chega a isso, e
+2 × a média dos últimos 0,4 s, a partir de um mínimo que desce com o limiar do microfone; o batimento de uma nota que continua soando não chega a isso, e
 nunca antes de 1 s do último aviso), quando o ✓ apaga (a corda saiu da nota), na troca de corda e
 depois do silêncio. A marca embaixo continua.
 
@@ -199,7 +199,7 @@ Com alguma corda marcada, um botão **Recomeçar** aparece sobre o braço, embai
 instrumento, junto das marcas que ele limpa: para afinar um segundo instrumento igual, ou conferir
 tudo de novo. Ele limpa as marcas e mantém o instrumento, a afinação e a corda alvo. As marcas
 também somem ao trocar de
-instrumento ou de afinação, ao mudar a referência do Lá, ao passar da precisão normal para a fina, e
+instrumento ou de afinação, ao mudar a referência do Lá, ao diminuir a tolerância, e
 depois de 2 minutos sem nenhuma corda tocada.
 
 **RF-10 · Nota alvo.** Sobre a linha do centro, um círculo menor mostra a nota alvo com a oitava
@@ -256,9 +256,22 @@ Abertos pelo ícone no canto do topo, na mesma folha que sobe de baixo.
 | Tema | Sistema · Claro · Escuro | Sistema |
 | Idioma | Idioma do sistema · Português (Brasil) · English · Español, cada um com a bandeira e o nome na própria língua; muda na hora | Idioma do sistema |
 | Nome das notas | C D E · Dó Ré Mi | C D E |
-| Precisão | Normal (±5 cents) · Fina (±2 cents) | Normal |
+| Tolerância | ±1 a ±10 cents, de 1 em 1, com os atalhos Fina (±2) e Normal (±5) | ±5 cents |
+| Sensibilidade do microfone | limiar de −60 dB (mais sensível) a −30 dB (menos), de 1 em 1 | −48 dB (RMS 0,004) |
 | Referência do Lá (A4) | 430 a 450 Hz, de 1 em 1 | 440 Hz |
 | Manter a tela ligada | ligado · desligado | ligado, só com o afinador ou o metrônomo aberto |
+
+A tolerância e a sensibilidade mostram o efeito na própria folha, com o que o afinador está ouvindo:
+
+- **prévia da tolerância:** uma miniatura do indicador, de −25 a +25 cents, com a faixa verde da
+  tolerância, os limites em que o ✓ apaga (1,6 ×) e a leitura do momento;
+- **medidor do microfone:** o nível do som sobre a mesma escala do limiar, que se arrasta. À
+  esquerda do limiar o som é ignorado. Uma linha diz se o som está passando, ou que o microfone está
+  desligado (com o metrônomo aberto ou sem permissão);
+- **voltar ao padrão:** um botão restaura só esses dois ajustes.
+
+Os valores de fábrica são os que o app sempre teve e ainda podem mudar depois de testados em mais
+instrumentos. Quem usava a precisão Fina das versões anteriores continua com ±2.
 
 **RF-18 · Memória.** Instrumento, afinação e ajustes são guardados no aparelho e restaurados ao
 abrir. O modo Auto não: o app abre sempre nele (RF-04). A ferramenta aberta (afinador ou

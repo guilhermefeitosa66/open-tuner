@@ -19,6 +19,7 @@ import '../../dominio/estado_corda.dart';
 import '../../dominio/filtro_kalman.dart';
 import '../../dominio/marcador_afinada.dart';
 import '../../dominio/nota.dart';
+import '../../dominio/sensibilidade.dart';
 import 'historico_leituras.dart';
 
 /// O que o indicador mostra agora.
@@ -97,11 +98,12 @@ Future<void> _vibrarCurto() => HapticFeedback.vibrate();
 /// escolhe a corda, filtra o que a tela mostra ([FiltroKalman]: ponteiro,
 /// número e marca de afinada) e marca as cordas afinadas.
 ///
-/// Três canais de aviso, para a tela redesenhar só o que mudou:
+/// Quatro canais de aviso, para a tela redesenhar só o que mudou:
 /// - o próprio controlador: instrumento, afinação, Auto, corda alvo, cordas
 ///   afinadas e permissão (muda pouco);
 /// - [leitura]: o indicador, a cada análise;
-/// - [historico]: o rastro, a cada análise.
+/// - [historico]: o rastro, a cada análise;
+/// - [nivel]: o som que chega ao microfone, a cada análise.
 class ControladorAfinador extends ChangeNotifier {
   ControladorAfinador({
     required this.fonte,
@@ -119,6 +121,7 @@ class ControladorAfinador extends ChangeNotifier {
     _escolha = EscolhaCorda(alvos: _alvos(), pares: _instrumento.pares);
     _dobra = DobraHarmonicos(alvos: _alvos(), pares: _instrumento.pares);
     _montarDetector();
+    _aplicarLimiar();
     _a4 = ajustes.a4;
     _precisao = ajustes.precisao;
     ajustes.addListener(_aoMudarAjustes);
@@ -152,9 +155,6 @@ class ControladorAfinador extends ChangeNotifier {
   static const fatorPalhetadaNova = 2.0;
   static const analisesDeEnergia = 10;
 
-  /// Energia mínima dessa palhetada (RMS, amostras em −1..1).
-  static const energiaPalhetadaNova = 0.01;
-
   /// Depois de a corda se confirmar afinada, por quanto tempo uma palhetada
   /// nova ainda não recomeça o anel e o aviso.
   static const intervaloEntreAvisos = 1.0;
@@ -169,6 +169,10 @@ class ControladorAfinador extends ChangeNotifier {
 
   final HistoricoLeituras historico = HistoricoLeituras();
   final ValueNotifier<LeituraTela> leitura = ValueNotifier(LeituraTela.ociosa);
+
+  /// O nível do microfone na última análise (RMS), para o medidor dos
+  /// ajustes: é o mesmo valor que o detector compara com o limiar.
+  final ValueNotifier<double> nivel = ValueNotifier(0);
 
   late Instrumento _instrumento;
   late Afinacao _afinacao;
@@ -290,6 +294,7 @@ class ControladorAfinador extends ChangeNotifier {
     _afinadas.clear();
     _escolha = EscolhaCorda(alvos: _alvos(), pares: _instrumento.pares);
     _dobra = DobraHarmonicos(alvos: _alvos(), pares: _instrumento.pares);
+    _aplicarLimiar();
     if (!_auto) _escolha.fixar(0);
     _recomecarLeitura();
     notifyListeners();
@@ -361,11 +366,12 @@ class ControladorAfinador extends ChangeNotifier {
   }
 
   void _aoMudarAjustes() {
+    _aplicarLimiar();
     final precisao = ajustes.precisao;
     _filtro.precisao = precisao;
     if (precisao != _precisao) {
-      // Uma corda marcada com ±5 cents pode estar fora de ±2: as marcas da
-      // precisão mais folgada não valem na mais estreita (na volta, valem).
+      // Uma corda marcada com ±5 cents pode estar fora de ±2: as marcas de
+      // uma tolerância maior não valem na menor (na volta, valem).
       if (precisao.tolerancia < _precisao.tolerancia) {
         _rearmar();
         if (_afinadas.isNotEmpty) {
@@ -387,6 +393,15 @@ class ControladorAfinador extends ChangeNotifier {
       notifyListeners();
     }
     _aplicarTelaLigada();
+  }
+
+  /// Leva a sensibilidade escolhida ao detector e a quem reconhece a
+  /// palhetada pela energia.
+  void _aplicarLimiar() {
+    _detector.energiaMinima = rmsDeDb(ajustes.limiarDb);
+    final palhetada = energiaPalhetadaPara(ajustes.limiarDb);
+    _filtro.energiaPalhetada = palhetada;
+    _dobra.energiaPalhetada = palhetada;
   }
 
   void _recomecarLeitura() {
@@ -477,6 +492,7 @@ class ControladorAfinador extends ChangeNotifier {
     unawaited(assinatura?.cancel());
     await fonte.parar();
     if (_descartado) return;
+    nivel.value = 0;
     _recomecarLeitura();
     notifyListeners();
   }
@@ -514,6 +530,8 @@ class ControladorAfinador extends ChangeNotifier {
       medida = _detector.analisar(janela);
     }
 
+    nivel.value = _detector.energia;
+
     // Leituras num harmônico (ou sub-harmônico) da nota que está soando
     // voltam à fundamental; a dobra precisa de todas as análises, com a
     // energia, para seguir a nota e reconhecer a palhetada.
@@ -536,7 +554,7 @@ class ControladorAfinador extends ChangeNotifier {
       media += e;
     }
     if (_energias.isNotEmpty) media /= _energias.length;
-    if (rms >= energiaPalhetadaNova && rms > fatorPalhetadaNova * media) {
+    if (rms >= _filtro.energiaPalhetada && rms > fatorPalhetadaNova * media) {
       _ultimaPalhetadaNova = _tempo;
     }
     _energias.add(rms);
@@ -700,6 +718,7 @@ class ControladorAfinador extends ChangeNotifier {
     _tocador.descartar();
     historico.dispose();
     leitura.dispose();
+    nivel.dispose();
     super.dispose();
   }
 }

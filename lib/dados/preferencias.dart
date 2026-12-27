@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../dominio/estado_corda.dart';
 import '../dominio/metronomo.dart';
+import '../dominio/sensibilidade.dart';
 
 /// Tema escolhido nos ajustes.
 enum TemaEscolhido { sistema, claro, escuro }
@@ -35,7 +36,11 @@ class Preferencias {
   static const _chaveAfinacao = 'afinacao';
   static const _chaveTema = 'tema';
   static const _chaveNotacao = 'notacao';
-  static const _chavePrecisao = 'precisao';
+  static const _chaveTolerancia = 'tolerancia';
+  static const _chaveLimiar = 'limiarMicrofone';
+
+  /// Até a 1.2 a tolerância era uma de duas opções, 'normal' ou 'fina'.
+  static const _chavePrecisaoAntiga = 'precisao';
   static const _chaveA4 = 'a4';
   static const _chaveTelaLigada = 'telaLigada';
   static const _chaveIdioma = 'idioma';
@@ -60,9 +65,23 @@ class Preferencias {
       _lerEnum(Notacao.values, _chaveNotacao, Notacao.letras);
   set notacao(Notacao valor) => _gravarTexto(_chaveNotacao, valor.name);
 
-  Precisao get precisao =>
-      _lerEnum(Precisao.values, _chavePrecisao, Precisao.normal);
-  set precisao(Precisao valor) => _gravarTexto(_chavePrecisao, valor.name);
+  /// A tolerância escolhida; quem tinha a precisão fina de antes continua
+  /// com ela.
+  Precisao get precisao {
+    final cents = _disco.getInt(_chaveTolerancia);
+    if (cents != null) return Precisao(cents).limitada;
+    return _disco.getString(_chavePrecisaoAntiga) == 'fina'
+        ? Precisao.fina
+        : Precisao.normal;
+  }
+
+  set precisao(Precisao valor) =>
+      unawaited(_disco.setInt(_chaveTolerancia, valor.cents));
+
+  /// O limiar do microfone, em dB (ver [limiarPadraoDb]).
+  int get limiarDb =>
+      limitarLimiar(_disco.getInt(_chaveLimiar) ?? limiarPadraoDb);
+  set limiarDb(int valor) => unawaited(_disco.setInt(_chaveLimiar, valor));
 
   int get a4 =>
       (_disco.getInt(_chaveA4) ?? a4Padrao).clamp(a4Minimo, a4Maximo).toInt();

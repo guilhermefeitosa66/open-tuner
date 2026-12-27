@@ -807,6 +807,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('449 Hz'), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('a4-1')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('a4-1')));
       await tester.pump();
       await tester.tap(find.byKey(const Key('a4-1')));
@@ -819,12 +821,92 @@ void main() {
       expect(find.text('449 Hz'), findsOneWidget);
     });
 
+    testWidgets('a tolerância e a sensibilidade mudam nos ajustes', (
+      tester,
+    ) async {
+      final app = await abrirApp(tester);
+      await tester.tap(find.byKey(const Key('abrir-ajustes')));
+      await tester.pumpAndSettle();
+      expect(find.text('±5 cents'), findsOneWidget);
+      expect(find.text('O ✓ apaga além de ±8 cents'), findsOneWidget);
+      TextButton restaurar() =>
+          tester.widget(find.byKey(const Key('restaurar-escuta')));
+      expect(restaurar().onPressed, isNull);
+
+      Future<void> tocar(String chave) async {
+        await tester.ensureVisible(find.byKey(Key(chave)));
+        await tester.pump();
+        await tester.tap(find.byKey(Key(chave)));
+        await tester.pump();
+      }
+
+      await tocar('tolerancia-2');
+      expect(find.text('O ✓ apaga além de ±3,2 cents'), findsOneWidget);
+      await tocar('tolerancia-passo1');
+      expect(find.text('±3 cents'), findsOneWidget);
+      expect(app.preferencias.getInt('tolerancia'), 3);
+
+      final limiar = find.byKey(const Key('limiar'));
+      await tester.ensureVisible(limiar);
+      await tester.pump();
+      await tester.drag(limiar, const Offset(-400, 0));
+      await tester.pump();
+      expect(find.text('−60 dB'), findsOneWidget);
+      expect(app.preferencias.getInt('limiarMicrofone'), -60);
+
+      await tocar('restaurar-escuta');
+      expect(app.preferencias.getInt('tolerancia'), 5);
+      expect(app.preferencias.getInt('limiarMicrofone'), -48);
+      expect(restaurar().onPressed, isNull);
+    });
+
+    testWidgets('o medidor diz se o som passa do limiar', (tester) async {
+      final app = await abrirApp(tester);
+      await tester.tap(find.byKey(const Key('abrir-ajustes')));
+      await tester.pumpAndSettle();
+      expect(find.text('Som baixo, ignorado'), findsOneWidget);
+      app.fonte.frequencia = 330;
+      await esperar(tester, const Duration(milliseconds: 400));
+      expect(find.text('Escutando'), findsOneWidget);
+    });
+
+    testWidgets('com o metrônomo aberto, o medidor explica o microfone '
+        'desligado', (tester) async {
+      await abrirApp(tester, preferencias: {'ferramenta': 'metronomo'});
+      await tester.tap(find.byKey(const Key('abrir-ajustes')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Abra o afinador para ver o nível do microfone'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('os ajustes cabem em 360 × 640 com texto a 130%', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final idioma in ['pt', 'en', 'es']) {
+        await abrirApp(
+          tester,
+          idioma: Locale(idioma),
+          tela: const Size(360, 640),
+        );
+        await tester.tap(find.byKey(const Key('abrir-ajustes')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: idioma);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('desligar a tela ligada solta o wakelock', (tester) async {
       final app = await abrirApp(tester);
       expect(app.telaLigada.last, isTrue);
 
       await tester.tap(find.byKey(const Key('abrir-ajustes')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('tela-ligada')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('tela-ligada')));
       await tester.pump();
 

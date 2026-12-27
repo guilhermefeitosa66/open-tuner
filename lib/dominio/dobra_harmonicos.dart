@@ -1,5 +1,6 @@
 import 'detector.dart';
 import 'nota.dart';
+import 'sensibilidade.dart';
 
 /// Leva de volta à fundamental as leituras do detector que caem num
 /// harmônico (ou numa sub-harmônica) da nota que está soando.
@@ -121,7 +122,7 @@ class DobraHarmonicos {
   static const int _historicoRms = 5;
 
   /// RMS mínimo de uma palhetada (amostras em −1..1).
-  static const double _energiaPalhetada = 0.01;
+  double energiaPalhetada = energiaPalhetadaPadrao;
 
   List<double> _alvos;
 
@@ -281,11 +282,11 @@ class DobraHarmonicos {
   }
 
   /// Marca a palhetada: a energia sobe [fatorPalhetada] vezes sobre o menor
-  /// RMS das últimas análises, e passa de [_energiaPalhetada] (abaixo disso,
+  /// RMS das últimas análises, e passa de [energiaPalhetada] (abaixo disso,
   /// é o ruído de fundo flutuando no silêncio).
   void _acompanharEnergia(double rms) {
     if (_desdePalhetada <= analisesDepoisDaPalhetada) _desdePalhetada++;
-    if (_rmsRecentes.isNotEmpty && rms >= _energiaPalhetada) {
+    if (_rmsRecentes.isNotEmpty && rms >= energiaPalhetada) {
       var menor = _rmsRecentes.first;
       for (final r in _rmsRecentes) {
         if (r < menor) menor = r;

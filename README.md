@@ -111,7 +111,7 @@ cue: every state also has a position, a sign (− or +) and a written instructio
   vibration and the string gets a green ✓. It happens again every time the string comes back to the
   note. **Start over** clears the checks, to tune the next instrument.
 - **Settings:** light or dark theme (or the system's), C D E or Do Re Mi note names, reference A4
-  from 430 to 450 Hz, normal (±5 cents) or fine (±2 cents) precision, keep the screen on while
+  from 430 to 450 Hz, tolerance from ±1 to ±10 cents, microphone sensitivity, keep the screen on while
   the tuner or the metronome is open, and the language: English, Português or Español. By default
   it follows the phone's language, and falls back to English. Everything is remembered.
 

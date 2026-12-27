@@ -243,11 +243,17 @@ abstract class Textos {
   /// **'Do Re Mi'**
   String get notasSolfejo;
 
-  /// Setting: tuning tolerance
+  /// Setting: how far from the note a string still counts as in tune
   ///
   /// In en, this message translates to:
-  /// **'Precision'**
-  String get precisao;
+  /// **'Tolerance'**
+  String get tolerancia;
+
+  /// The chosen tolerance
+  ///
+  /// In en, this message translates to:
+  /// **'±{cents} cents'**
+  String toleranciaCents(String cents);
 
   /// Precision option: ±5 cents
   ///
@@ -260,6 +266,78 @@ abstract class Textos {
   /// In en, this message translates to:
   /// **'Fine · ±2'**
   String get precisaoFina;
+
+  /// Screen reader label of the minus button
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease tolerance'**
+  String get diminuirTolerancia;
+
+  /// Screen reader label of the plus button
+  ///
+  /// In en, this message translates to:
+  /// **'Increase tolerance'**
+  String get aumentarTolerancia;
+
+  /// Below the tolerance preview: the check mark has some slack before turning off
+  ///
+  /// In en, this message translates to:
+  /// **'The ✓ turns off beyond ±{cents} cents'**
+  String toleranciaSaida(String cents);
+
+  /// Setting: how much sound the tuner needs to start reading
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone sensitivity'**
+  String get sensibilidade;
+
+  /// Description of the microphone sensitivity setting
+  ///
+  /// In en, this message translates to:
+  /// **'More sensitive picks up quiet instruments; less sensitive ignores the noise around you'**
+  String get sensibilidadeDescricao;
+
+  /// The sound level threshold, in decibels
+  ///
+  /// In en, this message translates to:
+  /// **'{db} dB'**
+  String limiarDb(String db);
+
+  /// Left end of the sensitivity slider
+  ///
+  /// In en, this message translates to:
+  /// **'More sensitive'**
+  String get maisSensivel;
+
+  /// Right end of the sensitivity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Less sensitive'**
+  String get menosSensivel;
+
+  /// Level meter: the sound is above the threshold
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get microfoneEscutando;
+
+  /// Level meter: the sound is below the threshold
+  ///
+  /// In en, this message translates to:
+  /// **'Too quiet, ignored'**
+  String get microfoneIgnorando;
+
+  /// Level meter: the microphone is off because the metronome is open or there is no permission
+  ///
+  /// In en, this message translates to:
+  /// **'Open the tuner to see the microphone level'**
+  String get microfoneParado;
+
+  /// Button that restores the default tolerance and sensitivity
+  ///
+  /// In en, this message translates to:
+  /// **'Reset tolerance and sensitivity'**
+  String get restaurarEscuta;
 
   /// Setting: reference frequency of A4
   ///

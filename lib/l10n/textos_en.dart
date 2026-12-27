@@ -105,13 +105,59 @@ class TextosEn extends Textos {
   String get notasSolfejo => 'Do Re Mi';
 
   @override
-  String get precisao => 'Precision';
+  String get tolerancia => 'Tolerance';
+
+  @override
+  String toleranciaCents(String cents) {
+    return '±$cents cents';
+  }
 
   @override
   String get precisaoNormal => 'Normal · ±5';
 
   @override
   String get precisaoFina => 'Fine · ±2';
+
+  @override
+  String get diminuirTolerancia => 'Decrease tolerance';
+
+  @override
+  String get aumentarTolerancia => 'Increase tolerance';
+
+  @override
+  String toleranciaSaida(String cents) {
+    return 'The ✓ turns off beyond ±$cents cents';
+  }
+
+  @override
+  String get sensibilidade => 'Microphone sensitivity';
+
+  @override
+  String get sensibilidadeDescricao =>
+      'More sensitive picks up quiet instruments; less sensitive ignores the noise around you';
+
+  @override
+  String limiarDb(String db) {
+    return '$db dB';
+  }
+
+  @override
+  String get maisSensivel => 'More sensitive';
+
+  @override
+  String get menosSensivel => 'Less sensitive';
+
+  @override
+  String get microfoneEscutando => 'Listening';
+
+  @override
+  String get microfoneIgnorando => 'Too quiet, ignored';
+
+  @override
+  String get microfoneParado => 'Open the tuner to see the microphone level';
+
+  @override
+  String get restaurarEscuta => 'Reset tolerance and sensitivity';
 
   @override
   String get referenciaLa => 'Reference A';

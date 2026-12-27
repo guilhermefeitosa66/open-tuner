@@ -130,9 +130,18 @@
   "@notasSolfejo": {
     "description": "Note names option: solfège"
   },
-  "precisao": "Precision",
-  "@precisao": {
-    "description": "Setting: tuning tolerance"
+  "tolerancia": "Tolerance",
+  "@tolerancia": {
+    "description": "Setting: how far from the note a string still counts as in tune"
+  },
+  "toleranciaCents": "±{cents} cents",
+  "@toleranciaCents": {
+    "description": "The chosen tolerance",
+    "placeholders": {
+      "cents": {
+        "type": "String"
+      }
+    }
   },
   "precisaoNormal": "Normal · ±5",
   "@precisaoNormal": {
@@ -141,6 +150,64 @@
   "precisaoFina": "Fine · ±2",
   "@precisaoFina": {
     "description": "Precision option: ±2 cents"
+  },
+  "diminuirTolerancia": "Decrease tolerance",
+  "@diminuirTolerancia": {
+    "description": "Screen reader label of the minus button"
+  },
+  "aumentarTolerancia": "Increase tolerance",
+  "@aumentarTolerancia": {
+    "description": "Screen reader label of the plus button"
+  },
+  "toleranciaSaida": "The ✓ turns off beyond ±{cents} cents",
+  "@toleranciaSaida": {
+    "description": "Below the tolerance preview: the check mark has some slack before turning off",
+    "placeholders": {
+      "cents": {
+        "type": "String"
+      }
+    }
+  },
+  "sensibilidade": "Microphone sensitivity",
+  "@sensibilidade": {
+    "description": "Setting: how much sound the tuner needs to start reading"
+  },
+  "sensibilidadeDescricao": "More sensitive picks up quiet instruments; less sensitive ignores the noise around you",
+  "@sensibilidadeDescricao": {
+    "description": "Description of the microphone sensitivity setting"
+  },
+  "limiarDb": "{db} dB",
+  "@limiarDb": {
+    "description": "The sound level threshold, in decibels",
+    "placeholders": {
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "maisSensivel": "More sensitive",
+  "@maisSensivel": {
+    "description": "Left end of the sensitivity slider"
+  },
+  "menosSensivel": "Less sensitive",
+  "@menosSensivel": {
+    "description": "Right end of the sensitivity slider"
+  },
+  "microfoneEscutando": "Listening",
+  "@microfoneEscutando": {
+    "description": "Level meter: the sound is above the threshold"
+  },
+  "microfoneIgnorando": "Too quiet, ignored",
+  "@microfoneIgnorando": {
+    "description": "Level meter: the sound is below the threshold"
+  },
+  "microfoneParado": "Open the tuner to see the microphone level",
+  "@microfoneParado": {
+    "description": "Level meter: the microphone is off because the metronome is open or there is no permission"
+  },
+  "restaurarEscuta": "Reset tolerance and sensitivity",
+  "@restaurarEscuta": {
+    "description": "Button that restores the default tolerance and sensitivity"
   },
   "referenciaLa": "Reference A",
   "@referenciaLa": {

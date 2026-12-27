@@ -666,7 +666,7 @@ void main() {
       // A nota morre com a corda chegando à nota (sem ✓, pela energia), a
       // mão gira a tarraxa com a corda muda para logo fora da tolerância e
       // toca de novo: as leituras afinadas de antes não entram na média.
-      for (final precisao in Precisao.values) {
+      for (final precisao in [Precisao.normal, Precisao.fina]) {
         final tolerancia = precisao.tolerancia;
         for (final mudo in [2, 5, 10, 15]) {
           for (final nova in [tolerancia + 1.5, -(tolerancia + 2)]) {

@@ -201,6 +201,77 @@ void main() {
     expect(b.leitura.progresso, 1);
   });
 
+  test('a tolerância escolhida decide o ✓ e a marca', () async {
+    // (tolerância, desvio, afina?)
+    for (final (cents, desvio, afina) in [
+      (1, 0.0, true),
+      (1, 3.0, false),
+      (3, 2.0, true),
+      (3, 6.0, false),
+      (10, 9.0, true),
+      (10, 18.0, false),
+    ]) {
+      b = await ControladorSincrono.abrir(preferencias: {'tolerancia': cents});
+      b.tocar(desviada(e4, desvio), 60);
+      final motivo = '±$cents, corda em $desvio';
+      expect(b.controlador.afinadas, afina ? {2} : isEmpty, reason: motivo);
+      expect(b.leitura.estado == EstadoCorda.afinada, afina, reason: motivo);
+      b.descartar();
+    }
+    b = await ControladorSincrono.abrir();
+  });
+
+  test('a precisão fina de quem já usava o app continua valendo', () async {
+    b = await ControladorSincrono.abrir(preferencias: {'precisao': 'fina'});
+    expect(b.ajustes.precisao, Precisao.fina);
+    b.ajustes.precisao = const Precisao(4);
+    expect(b.ajustes.precisao.cents, 4);
+  });
+
+  group('sensibilidade do microfone', () {
+    // RMS de uns 0,002 (−54 dB): abaixo do limiar de fábrica.
+    const fraco = 0.0028;
+
+    test('mais sensível, lê o instrumento fraco; vale na hora', () async {
+      b = await ControladorSincrono.abrir();
+      b.tocar(e4, 30, amplitude: fraco);
+      expect(b.leitura.ehOciosa, isTrue);
+      expect(b.controlador.nivel.value, closeTo(fraco / math.sqrt2, 1e-4));
+      b.ajustes.limiarDb = -60;
+      b.tocar(e4, 30, amplitude: fraco);
+      expect(b.controlador.afinadas, {2});
+      // A escolha continua depois de trocar de instrumento e voltar.
+      b.controlador
+        ..escolherInstrumento(instrumentoPorId('ukulele'))
+        ..escolherInstrumento(instrumentoPorId('violao'));
+      b.tocar(null, 10);
+      b.tocar(e4, 40, amplitude: fraco);
+      expect(b.leitura.ehOciosa, isFalse);
+    });
+
+    test('a palhetada nova do instrumento fraco recomeça o aviso', () async {
+      b = await ControladorSincrono.abrir(
+        preferencias: {'limiarMicrofone': -60},
+      );
+      b.tocar(e4, 40, amplitude: 0.006);
+      expect(b.tocador.avisosDeAfinada, 1);
+      b
+        ..tocar(e4, 30, amplitude: 0.002)
+        ..tocar(e4, 40, amplitude: 0.006);
+      expect(b.tocador.avisosDeAfinada, 2);
+    });
+
+    test('menos sensível, ignora o som que antes lia', () async {
+      b = await ControladorSincrono.abrir(
+        preferencias: {'limiarMicrofone': -30},
+      );
+      b.tocar(e4, 30, amplitude: 0.03);
+      expect(b.leitura.ehOciosa, isTrue);
+      b.tocar(e4, 30, amplitude: 0.3);
+      expect(b.controlador.afinadas, {2});
+    });
+  });
+
   group('as marcas somem', () {
     test('ao mudar a referência do Lá', () async {
       b = await ControladorSincrono.abrir();

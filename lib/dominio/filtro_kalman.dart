@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'estado_corda.dart';
+import 'sensibilidade.dart';
 
 /// O que o indicador mostra depois de uma análise.
 class Exibicao {
@@ -202,9 +203,9 @@ typedef _Leitura = ({double tempo, double cents, bool ataque, bool aceita});
 /// tarraxa. A saída fica em [saidaAfinada] × a tolerância, mas nunca a menos
 /// de [faixaAfinada] desvios do ruído acima da entrada: na precisão fina com
 /// um microfone ruidoso, a faixa proporcional à tolerância é mais estreita
-/// que o vaivém do próprio desvio estimado. As frações seguem a [precisao]:
-/// ±5 cents na normal, ±2 na fina. Ao trocar a precisão, a marca acesa só
-/// fica se também entraria na nova. A palhetada e o salto também são uma
+/// que o vaivém do próprio desvio estimado. As frações seguem a [precisao]
+/// escolhida nos ajustes, de ±1 a ±10 cents. Ao trocar a precisão, a marca
+/// acesa só fica se também entraria na nova. A palhetada e o salto também são uma
 /// medição nova: a marca acesa fica durante o ataque e, com três leituras
 /// assentadas novas, só continua se elas (a média e o desvio) cabem na
 /// metade de dentro da folga entre a entrada e a saída. Assim a corda
@@ -236,7 +237,7 @@ class FiltroKalman {
     this.folgaPonteiro = 0.1,
     this.histereseNumero = 0.4,
     this.entradaAfinada = 1,
-    this.saidaAfinada = 1.6,
+    this.saidaAfinada = Precisao.fatorSaida,
     this.faixaAfinada = 0.75,
     this.analisesSaida = 5,
     this.fracaoEnergia = 0.15,
@@ -350,7 +351,7 @@ class FiltroKalman {
 
   /// RMS mínimo de uma palhetada (amostras em −1..1); abaixo disso é o ruído
   /// de fundo flutuando no silêncio.
-  static const double _energiaPalhetada = 0.01;
+  double energiaPalhetada = energiaPalhetadaPadrao;
 
   /// Intervalo entre análises antes de medir o primeiro (25 por segundo).
   static const double _intervaloPadrao = 0.04;
@@ -936,12 +937,12 @@ class FiltroKalman {
 
   /// Marca a palhetada na primeira análise em que o RMS passa
   /// [fatorPalhetada] vezes o menor RMS recente, o maior deles e
-  /// [_energiaPalhetada]. Nas análises seguintes da mesma subida o mínimo
+  /// [energiaPalhetada]. Nas análises seguintes da mesma subida o mínimo
   /// recente ainda é o de antes dela, e elas não contam: senão o ataque se
   /// estenderia por toda a subida.
   void _acompanharEnergia(double tempo, double rms) {
     var subiu = false;
-    if (rms >= _energiaPalhetada) {
+    if (rms >= energiaPalhetada) {
       if (_rmsRecentes.isEmpty) {
         // Sem histórico (a energia foi esquecida), não se sabe se a nota
         // começou agora: o ataque pode estar aí.

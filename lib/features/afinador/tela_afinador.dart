@@ -164,8 +164,11 @@ class _TelaAfinadorState extends State<TelaAfinador> {
       abrirFolha(
         context,
         titulo: (textos) => textos.ajustes,
-        conteudo: (_) =>
-            ConteudoAjustes(ajustes: widget.ajustes, versao: widget.versao),
+        conteudo: (_) => ConteudoAjustes(
+          ajustes: widget.ajustes,
+          controlador: _controlador,
+          versao: widget.versao,
+        ),
       ),
     );
   }

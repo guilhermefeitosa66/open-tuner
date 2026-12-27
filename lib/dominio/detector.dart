@@ -74,8 +74,14 @@ class DetectorFrequencia {
   /// ao mergulho mais fundo nunca passa dele.
   final double limiar;
 
-  /// RMS mínimo (amostras em −1..1) para tentar a análise.
-  final double energiaMinima;
+  /// RMS mínimo (amostras em −1..1) para tentar a análise. Pode mudar a
+  /// qualquer momento: vale da análise seguinte em diante.
+  double energiaMinima;
+
+  /// RMS da última janela analisada, sem o nível DC: é o que [analisar]
+  /// compara com [energiaMinima].
+  double get energia => _energia;
+  double _energia = 0;
 
   /// Tamanho da janela que [analisar] espera: potência de 2 que cabe pelo
   /// menos dois períodos da frequência mínima (2048 a 44,1 kHz para >= 43 Hz;
@@ -167,6 +173,7 @@ class DetectorFrequencia {
       sinal[i] = amostras[inicio + i];
     }
     final rms = _tirarMedia();
+    _energia = rms.isFinite ? rms : 0;
     if (!(rms >= energiaMinima)) return null; // também pega NaN
     _calcularDiferenca();
     _normalizar();

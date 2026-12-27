@@ -112,8 +112,8 @@ información: cada estado también tiene posición, signo (− o +) y texto.
   vibra un instante y la cuerda recibe un ✓ verde. Se repite cada vez que la cuerda vuelve a la
   nota. **Reiniciar** borra las marcas para afinar el siguiente instrumento.
 - **Ajustes:** tema claro u oscuro (o el del sistema), notas en C D E o Do Re Mi, referencia del La
-  (A4) de 430 a 450 Hz, precisión normal (±5 cents) o fina (±2 cents), pantalla encendida con el
-  afinador o el metrónomo abierto, y el idioma: español, inglés o portugués. Por defecto sigue el
+  (A4) de 430 a 450 Hz, tolerancia de ±1 a ±10 cents, sensibilidad del micrófono, pantalla
+  encendida con el afinador o el metrónomo abierto, y el idioma: español, inglés o portugués. Por defecto sigue el
   idioma del teléfono y, si no está disponible, usa inglés. Todo queda guardado.
 
 ### Metrónomo
