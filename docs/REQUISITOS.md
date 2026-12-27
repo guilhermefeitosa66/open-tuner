@@ -312,7 +312,8 @@ no resto.
 
 **RF-24 · Tocar.** Três botões redondos no pé: **TAP**, tocar/parar (o maior) e som ligado/desligado
 (só o visual). O som é um trecho de compassos inteiros, de pelo menos 8 s, sintetizado no aparelho
-e tocado em laço: o ritmo não depende de temporizador. Mudar o andamento recomeça no primeiro tempo
+e tocado em laço, como um fluxo contínuo de amostras: o ritmo não depende de temporizador, e a volta
+ao começo do trecho não pode atrasar o clique (nenhum intervalo com mais de 5 ms de erro). Mudar o andamento recomeça no primeiro tempo
 do compasso seguinte, 300 ms depois do último ajuste (arrastar o tambor não recomeça a cada BPM);
 mudar o compasso recomeça na hora. O som toca junto com a música de outros apps, sem abaixar o
 volume dela. O metrônomo para ao trocar para o afinador e quando o app vai para segundo plano: nada
@@ -451,7 +452,9 @@ features → dominio → core
 - `lib/features/metronomo/`: o `ControladorMetronomo`, a pauta (um `CustomPainter` redesenhado a cada
   quadro por um `Ticker`) e os controles. Compassos, acentos, andamentos e o TAP ficam em
   `lib/dominio/metronomo.dart`; o clique e o trecho em laço, em `lib/audio/sintese.dart`; quem toca,
-  em `lib/audio/som_metronomo.dart` (`audioplayers`, o mesmo plugin da corda de referência).
+  em `lib/audio/som_metronomo.dart`, por um canal de plataforma (`LacoDeAudio.kt`, com `AudioTrack`, e
+  `LacoDeAudio.swift`, com `AVAudioPlayerNode`). O `audioplayers` da corda de referência não serve: o
+  laço do `MediaPlayer` faz uma pausa a cada volta.
 - Captura de áudio: o plugin `record`, que entrega PCM em stream no Android. Se ele não servir, um
   canal de plataforma com `AudioRecord` é pequeno o bastante para escrever à mão.
 - Estado: `ChangeNotifier` e `ValueNotifier` (`ControladorAfinador`), sem Riverpod: é uma tela só, e o

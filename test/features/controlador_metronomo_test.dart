@@ -68,6 +68,27 @@ void main() {
     expect(c.tempoAgora(), isNull);
   });
 
+  test(
+    'a contagem segue sem voltar ao começo quando o laço dá a volta',
+    () async {
+      final b = await Bancada.abrir();
+      final c = b.controlador..tocar();
+      await Future<void>.delayed(Duration.zero);
+      // PCM de 16 bits: dois bytes por amostra, um tempo inteiro por clique.
+      final tempos = b.som.trechos.single.length ~/ 2 / amostrasPorTempo(c.bpm);
+      expect(tempos, 16);
+      var antes = c.tempoAgora()!;
+      for (var i = 0; i < 40; i++) {
+        b.agora += b.umTempo;
+        final agora = c.tempoAgora()!;
+        expect(agora - antes, closeTo(1, 1e-4), reason: 'tempo ${i + 1}');
+        antes = agora;
+      }
+      expect(b.som.trechos, hasLength(1), reason: 'o som não recomeça');
+      c.dispose();
+    },
+  );
+
   testWidgets('mudar o andamento tocando recomeça no compasso seguinte, '
       'depois da espera', (tester) async {
     final b = await Bancada.abrir();

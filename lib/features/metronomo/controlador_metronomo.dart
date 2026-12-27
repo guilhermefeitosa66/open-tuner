@@ -16,7 +16,7 @@ typedef Relogio = Duration Function();
 /// à pauta em que tempo estamos.
 ///
 /// O som é um trecho de compassos inteiros, sintetizado de uma vez e tocado
-/// em laço ([trechoMetronomo]); a pauta conta o tempo pelo relógio, que é
+/// em laço sem emenda ([trechoMetronomo]); a pauta conta o tempo pelo relógio, que é
 /// acertado de tempos em tempos pela posição do laço que o aparelho informa.
 /// Mudar o andamento, o compasso ou religar o som recomeça no primeiro tempo
 /// do compasso seguinte.
@@ -71,7 +71,7 @@ class ControladorMetronomo extends ChangeNotifier {
   Timer? _acerto;
 
   /// O último trecho sintetizado, para não refazer o mesmo.
-  ({int bpm, Compasso compasso, Uint8List wav, Duration duracao})? _trecho;
+  ({int bpm, Compasso compasso, Uint8List pcm, Duration duracao})? _trecho;
 
   int get bpm => _bpm;
   int get indiceCompasso => _indiceCompasso;
@@ -214,13 +214,13 @@ class ControladorMetronomo extends ChangeNotifier {
     if (!_comSom) return;
     final trecho = _trechoPara(_bpm, compasso);
     unawaited(() async {
-      await _som.tocar(trecho.wav);
+      await _som.tocar(trecho.pcm);
       // O som saiu agora: o relógio conta daqui, se nada mudou no caminho.
       if (_tocando && identical(_trecho, trecho)) _inicio = _relogio();
     }());
   }
 
-  ({int bpm, Compasso compasso, Uint8List wav, Duration duracao}) _trechoPara(
+  ({int bpm, Compasso compasso, Uint8List pcm, Duration duracao}) _trechoPara(
     int bpm,
     Compasso compasso,
   ) {
@@ -232,7 +232,7 @@ class ControladorMetronomo extends ChangeNotifier {
     return _trecho = (
       bpm: bpm,
       compasso: compasso,
-      wav: wav(gerado.amostras),
+      pcm: pcm16(gerado.amostras),
       duracao: Duration(
         microseconds: (duracaoDe(gerado.amostras) * 1e6).round(),
       ),

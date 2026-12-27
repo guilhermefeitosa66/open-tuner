@@ -1,15 +1,17 @@
 import 'dart:async';
-import 'dart:typed_data';
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 
 import 'registro.dart';
+import 'sintese.dart';
 
 /// Quem toca o trecho do metrônomo em laço.
 abstract class SomMetronomo {
-  /// Começa a tocar o [wav] em laço, do começo, cortando o que tocava antes.
+  /// Começa a tocar o [pcm] (16 bits, mono, em [taxaSintese]) em laço, do
+  /// começo, cortando o que tocava antes. O laço não pode ter emenda: um
+  /// atraso na volta faz quem toca junto perder o compasso.
   /// Termina quando o som começou (ou falhou: o metrônomo segue no visual).
-  Future<void> tocar(Uint8List wav);
+  Future<void> tocar(Uint8List pcm);
 
   Future<void> parar();
 
@@ -20,35 +22,23 @@ abstract class SomMetronomo {
   void descartar();
 }
 
-/// O [SomMetronomo] do aparelho, pelo plugin `audioplayers`.
+/// O [SomMetronomo] do aparelho, pelo canal de plataforma `opentuner/laco`
+/// (`LacoDeAudio.kt` no Android, `LacoDeAudio.swift` no iOS).
 ///
-/// O trecho já traz os cliques nas amostras certas; o plugin só repete o
-/// arquivo. Assim o ritmo não depende de um temporizador do Dart, que atrasa
-/// quando a tela tem muito o que desenhar.
+/// O trecho já traz os cliques nas amostras certas, e o lado nativo o repete
+/// como um fluxo contínuo: depois da última amostra vem a primeira. O
+/// `audioplayers` não serve aqui, porque o MediaPlayer do Android faz uma
+/// pausa de mais de 100 ms a cada volta ao começo do arquivo.
 class SomMetronomoAparelho implements SomMetronomo {
-  AudioPlayer? _jogador;
-
-  AudioPlayer get _pronto => _jogador ??= AudioPlayer()
-    ..setReleaseMode(ReleaseMode.loop)
-    ..setAudioContext(_contexto);
-
-  /// O metrônomo toca junto com a música de outro app (quem estuda com um
-  /// acompanhamento), sem abaixar o volume dela.
-  static final _contexto = AudioContext(
-    android: AudioContextConfig(
-      focus: AudioContextConfigFocus.mixWithOthers,
-    ).buildAndroid(),
-    iOS: AudioContextConfig(
-      focus: AudioContextConfigFocus.mixWithOthers,
-    ).buildIOS(),
-  );
+  static const _canal = MethodChannel('opentuner/laco');
 
   @override
-  Future<void> tocar(Uint8List wav) async {
-    final jogador = _pronto;
+  Future<void> tocar(Uint8List pcm) async {
     try {
-      await jogador.stop();
-      await jogador.play(BytesSource(wav, mimeType: 'audio/wav'));
+      await _canal.invokeMethod<void>('tocar', {
+        'pcm': pcm,
+        'taxa': taxaSintese,
+      });
     } catch (erro) {
       registrar('não foi possível tocar o metrônomo: $erro');
     }
@@ -57,7 +47,7 @@ class SomMetronomoAparelho implements SomMetronomo {
   @override
   Future<void> parar() async {
     try {
-      await _jogador?.stop();
+      await _canal.invokeMethod<void>('parar');
     } catch (erro) {
       registrar('não foi possível parar o metrônomo: $erro');
     }
@@ -66,15 +56,13 @@ class SomMetronomoAparelho implements SomMetronomo {
   @override
   Future<Duration?> posicao() async {
     try {
-      return await _jogador?.getCurrentPosition();
+      final micros = await _canal.invokeMethod<int>('posicao');
+      return micros == null ? null : Duration(microseconds: micros);
     } catch (_) {
       return null;
     }
   }
 
   @override
-  void descartar() {
-    unawaited(_jogador?.dispose());
-    _jogador = null;
-  }
+  void descartar() => unawaited(parar());
 }

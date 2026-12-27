@@ -36,8 +36,8 @@ class SomMetronomoFalso implements SomMetronomo {
   Duration? posicaoInformada;
 
   @override
-  Future<void> tocar(Uint8List wav) async {
-    trechos.add(wav);
+  Future<void> tocar(Uint8List pcm) async {
+    trechos.add(pcm);
     tocando = true;
   }
 

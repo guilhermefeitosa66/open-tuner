@@ -105,8 +105,8 @@ int amostrasPorTempo(int bpm, {int taxa = taxaSintese}) =>
     (taxa * 60 / bpm).round();
 
 /// O trecho que o metrônomo toca em laço: compassos inteiros de cliques, com
-/// pelo menos [duracaoMinima] segundos, para a emenda do laço ser rara. Os
-/// cliques ficam no começo de cada tempo, então o laço recomeça exatamente
+/// pelo menos [duracaoMinima] segundos, para a posição do laço dizer sem
+/// dúvida em que tempo o som está. Os cliques ficam no começo de cada tempo, então o laço recomeça exatamente
 /// no primeiro tempo de um compasso.
 ({Float64List amostras, int compassos}) trechoMetronomo({
   required int bpm,
@@ -140,6 +140,16 @@ int amostrasPorTempo(int bpm, {int taxa = taxaSintese}) =>
 double duracaoDe(Float64List amostras, {int taxa = taxaSintese}) =>
     amostras.length / taxa;
 
+/// Converte [amostras] (−1 a 1) em PCM de 16 bits, mono, little-endian.
+Uint8List pcm16(Float64List amostras) {
+  final bytes = ByteData(amostras.length * 2);
+  for (var i = 0; i < amostras.length; i++) {
+    final valor = (amostras[i].clamp(-1.0, 1.0) * 32767).round();
+    bytes.setInt16(i * 2, valor, Endian.little);
+  }
+  return bytes.buffer.asUint8List();
+}
+
 /// Empacota [amostras] (−1 a 1) num WAV PCM de 16 bits, mono.
 Uint8List wav(Float64List amostras, {int taxa = taxaSintese}) {
   final dados = amostras.length * 2;
@@ -164,11 +174,7 @@ Uint8List wav(Float64List amostras, {int taxa = taxaSintese}) {
     ..setUint16(34, 16, Endian.little);
   texto(36, 'data');
   bytes.setUint32(40, dados, Endian.little);
-  for (var i = 0; i < amostras.length; i++) {
-    final valor = (amostras[i].clamp(-1.0, 1.0) * 32767).round();
-    bytes.setInt16(44 + i * 2, valor, Endian.little);
-  }
-  return bytes.buffer.asUint8List();
+  return bytes.buffer.asUint8List()..setAll(44, pcm16(amostras));
 }
 
 /// Rampa de entrada (sem estalo no começo) e de saída (sem corte no fim).
